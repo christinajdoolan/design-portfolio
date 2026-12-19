@@ -250,9 +250,9 @@ const Hero = () => (
     <div className="cs-hero-inner">
       <span className="cs-eyebrow">Operations Control Center · Flight control · Live roster</span>
       <h1 className="cs-hero-title" data-hero-title>
-        {split(<>Helping controllers keep track of flights and crews when <I>delays</I> hit.</>)}
+        {split(<>Keeping flights and crews on track when delays <I>hit</I>.</>)}
       </h1>
-      <p data-fade style={{ fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: "clamp(17px, 1.6vw, 21px)", lineHeight: 1.5, color: "rgba(27,32,30,0.75)", maxWidth: 680, margin: "20px 0 0" }}>I designed two connected web pages for operations controllers. Flight control shows every flight’s readiness on one page. The live roster shows where each crew member is assigned, and why that changed.</p>
+      <p data-fade style={{ fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: "clamp(17px, 1.6vw, 21px)", lineHeight: 1.5, color: "rgba(27,32,30,0.75)", maxWidth: 680, margin: "20px 0 0" }}>Flight control is a new web page I designed, showing every flight’s readiness at a glance. The live roster already existed, so the work there was a redesign: controllers can now edit assignments right from it and see why each crew member was moved. The final step was making the two work together seamlessly.</p>
       <div className="cs-hero-foot">
         <span className="cs-hero-rule" aria-hidden="true" />
         <p>Lead Product Designer · Moonware · 2026–Present</p>
