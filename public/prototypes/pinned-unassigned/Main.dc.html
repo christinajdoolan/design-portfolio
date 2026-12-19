@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roster with pinned unassigned tasks</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+JP:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0c0f15}
+a{color:#7aa2e8}a:hover{color:#a9c3f0}
+.ua-toggle:hover{background:#1b202b}
+.ua-toggle:focus-visible{outline:2px solid #7aa2e8;outline-offset:-2px}
+</style>
+</helmet>
+<div style="width:1280px;height:720px;box-sizing:border-box;padding:16px;background:#0c0f15;font-family:Inter,'Noto Sans JP',system-ui,sans-serif;color:#e6e9ef">
+<div style="height:100%;display:flex;flex-direction:column;border:1px solid #2a3040;border-radius:6px;overflow:hidden;background:#141821;position:relative">
+
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr);height:52px;flex-shrink:0;background:#1d2230;border-bottom:1px solid #2a3040">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 18px;border-right:1px solid #2a3040">
+<span style="font-size:13px;color:#c9cfdb">Name</span>
+<button aria-label="Filter crew" style="width:32px;height:32px;border:1px solid #3a4256;border-radius:6px;background:transparent;color:#c9cfdb;display:flex;align-items:center;justify-content:center;padding:0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+</button>
+</div>
+<div style="position:relative">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="6">
+<span style="{{h.style}}">{{h.label}}</span>
+</sc-for>
+<div style="{{nowPill}}">
+<span style="font-size:9px;letter-spacing:.06em;color:#9aa3b5">NOW</span>
+<span style="font-size:14px;font-weight:600;color:#e6e9ef">06:45</span>
+</div>
+</div>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto" onScroll="{{onRosterScroll}}">
+<div style="position:relative">
+<div style="position:absolute;left:260px;right:0;top:0;bottom:0;pointer-events:none">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="6"><div style="{{h.line}}"></div></sc-for>
+<div style="{{hatch}}"></div>
+<div style="{{nowLine}}"></div>
+</div>
+<sc-for list="{{crew}}" as="c" hint-placeholder-count="9">
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr);height:56px;border-bottom:1px solid #232938">
+<div style="display:flex;align-items:center;gap:12px;padding:0 16px;border-right:1px solid #2a3040;background:#141821;position:relative;z-index:1">
+<div style="width:36px;height:36px;border-radius:50%;background:#2a3040;border:2px solid #3a4256;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex-shrink:0">
+<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.5" fill="#7d8597"></circle><path d="M3 24c0-5 4-8 9-8s9 3 9 8z" fill="#e6e9ef"></path></svg>
+</div>
+<span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.name}}</span>
+</div>
+<div style="position:relative">
+<div style="position:absolute;left:0;right:0;top:14px;bottom:14px;background:#181d28"></div>
+<sc-for list="{{c.bars}}" as="b" hint-placeholder-count="3">
+<div style="{{b.style}}">
+<sc-if value="{{b.star}}" hint-placeholder-val="{{false}}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="currentColor"></path></svg></sc-if>
+<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{b.label}}</span>
+<sc-if value="{{b.lead}}" hint-placeholder-val="{{false}}"><span style="{{b.pill}}">LEAD</span></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{rosterFade}}" hint-placeholder-val="{{true}}"><div style="position:sticky;bottom:0;height:40px;margin-top:-40px;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(20,24,33,0),rgba(20,24,33,.95))"></div></sc-if>
+</div>
+</div>
+
+<div style="{{panelStyle}}">
+<div style="border-right:1px solid #2a3040;padding:10px 10px 10px 12px;box-sizing:border-box">
+<button class="ua-toggle" onClick="{{toggle}}" aria-expanded="{{expandedStr}}" aria-controls="ua-lanes" style="width:100%;height:36px;display:flex;align-items:center;gap:8px;padding:0 6px 0 8px;border:0;border-radius:6px;background:transparent;color:#e26a7c;font:inherit;cursor:pointer;text-align:left">
+<span style="font-size:22px;font-weight:600;line-height:1">34</span>
+<span style="font-size:14px;font-weight:500">Unassigned tasks</span>
+<span style="margin-left:auto;width:28px;height:28px;border:1px solid #3a4256;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#c9cfdb">
+<sc-if value="{{expanded}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></sc-if>
+<sc-if value="{{collapsed}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></sc-if>
+</span>
+</button>
+</div>
+<div id="ua-lanes" style="position:relative;overflow-y:auto;overflow-x:hidden" onScroll="{{onLanesScroll}}">
+<div style="{{panelInner}}">
+<div style="position:absolute;inset:0;pointer-events:none">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="6"><div style="{{h.line}}"></div></sc-for>
+<div style="{{hatch}}"></div>
+<div style="{{nowLineDashed}}"></div>
+</div>
+<sc-if value="{{expanded}}" hint-placeholder-val="{{true}}">
+<sc-for list="{{lanes}}" as="lane" hint-placeholder-count="5">
+<div style="position:relative;height:40px">
+<sc-for list="{{lane.bars}}" as="b" hint-placeholder-count="3">
+<div style="{{b.style}}">
+<sc-if value="{{b.star}}" hint-placeholder-val="{{false}}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="currentColor"></path></svg></sc-if>
+<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{b.label}}</span>
+<sc-if value="{{b.lead}}" hint-placeholder-val="{{false}}"><span style="{{b.pill}}">LEAD</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{showTicks}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="10"><div style="{{t.style}}"></div></sc-for>
+</sc-if>
+</div>
+<sc-if value="{{lanesFade}}" hint-placeholder-val="{{true}}"><div style="position:sticky;bottom:0;height:40px;margin-top:-40px;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(20,24,33,0),rgba(20,24,33,.95))"></div></sc-if>
+</div>
+</div>
+<button aria-label="Open chat" style="{{chatStyle}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M9 10h6M9 14h4"></path></svg>
+</button>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startExpanded":{"editor":"boolean","default":true},"collapsedHint":{"editor":"enum","options":["none","ticks"],"default":"none"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { expanded: null, rosterEnd: false, lanesEnd: false }; }
+  renderVals() {
+    const H0 = 4, SPAN = 6.5, NOW = 6.75;
+    const p = (t) => ((t - H0) / SPAN * 100).toFixed(3);
+    const expanded = this.state.expanded ?? (this.props.startExpanded ?? true);
+    const KIND = {
+      task: 'background:#1a2740;border:1px solid #3d6cc0;color:#d6deec',
+      plan: 'background:transparent;border:1px dashed #556079;color:#8e97aa',
+      brk: 'background:#1f3a68;border:1px solid #1f3a68;color:#a9b8d6;justify-content:center',
+      brkPlan: 'background:transparent;border:1px dashed #556079;color:#8e97aa;justify-content:center',
+      brkSel: 'background:#2a4f8f;border:1px dashed #e8c547;color:#fff;justify-content:center',
+      un: 'background:#2a1a22;border:1px solid #7e3644;color:#d98896'
+    };
+    const PILL = {
+      task: 'font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;background:#2b3a57;color:#b7c4dc;flex-shrink:0',
+      plan: 'font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;background:#262c3a;color:#8e97aa;flex-shrink:0',
+      un: 'font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;background:#3a2029;color:#c97a88;flex-shrink:0'
+    };
+    const bar = ([label, s, e, kind, lead, star], h) => ({
+      label, star: !!star, lead: !!lead,
+      pill: PILL[kind] || PILL.task,
+      style: `position:absolute;left:${p(s)}%;width:${((e - s) / SPAN * 100).toFixed(3)}%;top:${h ? 6 : 13}px;height:28px;box-sizing:border-box;border-radius:4px;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;font-weight:500;overflow:hidden;${KIND[kind]}`
+    });
+    const crewData = [
+      ['井川 尚紀 IKAWA HISATOSHI', [['IJ 451: LM', 4.5, 6.0, 'task', 1, 1], ['MH 88: LM', 7.0, 7.85, 'task', 1, 1], ['Break', 8.25, 9.25, 'brkPlan']]],
+      ['小島 深希 KOJIMA MIKI', [['Break', 5.5, 6.5, 'brk'], ['MH 88: TT①', 7.0, 7.85, 'task', 1], ['MH 89: TT①', 8.8, 10.0, 'plan', 1]]],
+      ['成田 融理亜 NARITA YURIA', [['IJ 451: 機側②', 4.5, 6.0, 'task', 1], ['Break', 6.5, 7.5, 'brk'], ['CX 509: TT①', 7.85, 9.0, 'plan', 1], ['JL 3082: 機側②', 9.25, 10.1, 'plan', 1]]],
+      ['本間 公喜 HOMMA KOKI', [['IJ 451: 機側③', 4.5, 6.0, 'task', 1], ['Break', 6.5, 7.5, 'brk'], ['CX 509: 機側②', 7.85, 9.0, 'plan', 1], ['JL 3082: BULK①', 9.25, 10.2, 'plan']]],
+      ['江渡 春人 ETO HARUHITO', [['IJ 451: HL①', 4.5, 6.0, 'task', 1, 1], ['MH 88: HL①', 7.0, 7.85, 'task', 1, 1], ['Break', 8.25, 9.25, 'brkPlan'], ['JL 3083: TT①,I/P', 9.4, 10.5, 'plan']]],
+      ['津島 卓也 TSUSHIMA TAKUYA', [['IJ 451: M/D', 4.5, 6.0, 'task', 1, 1], ['CX 524: HL②', 6.45, 7.3, 'task', 1, 1], ['Break', 7.5, 8.5, 'brk'], ['MH 89: HL②', 8.8, 10.0, 'plan', 1, 1]]],
+      ['藤井 暉己 FUJII TERUKI', [['Break', 5.25, 6.25, 'brk'], ['JL 6782: 機側④', 8.5, 9.3, 'plan', 1], ['JL 6787: 機側④', 9.4, 10.5, 'plan', 1]]],
+      ['ワー ワー シュエ WAR WAR SHWE', [['Break', 4.5, 6.5, 'brkSel'], ['MH 88: 機側②', 7.0, 7.85, 'task', 1], ['JL 941: 機側②', 9.0, 10.5, 'plan', 1]]],
+      ['上地 涼風 UECHI SUZUKA', [['AM 58: 機側②', 6.45, 7.3, 'task', 1], ['Break', 7.75, 8.75, 'brkPlan'], ['ZG 64: 機側②', 9.2, 10.2, 'plan', 1]]],
+      ['佐藤 健太 SATO KENTA', [['IJ 451: 機側④', 4.5, 6.0, 'task', 1], ['Break', 6.25, 7.25, 'brk'], ['CX 509: HL①', 7.9, 9.0, 'plan', 1, 1]]],
+      ['鈴木 美咲 SUZUKI MISAKI', [['Break', 5.0, 6.0, 'brk'], ['MH 88: BULK①', 7.0, 7.85, 'task'], ['JL 6777: 機側②', 8.45, 9.6, 'plan', 1]]],
+      ['高橋 翔 TAKAHASHI SHO', [['CX 524: TT①', 6.45, 7.3, 'task', 1], ['Break', 7.75, 8.75, 'brkPlan'], ['JL 873: HL①', 9.1, 10.3, 'plan', 1, 1]]],
+      ['田中 彩花 TANAKA AYAKA', [['IJ 451: BULK①', 4.5, 6.0, 'task'], ['AM 58: TT①', 6.45, 7.3, 'task', 1], ['Break', 8.0, 9.0, 'brkPlan']]],
+      ['山本 大輔 YAMAMOTO DAISUKE', [['Break', 4.75, 5.75, 'brk'], ['MH 88: M/D', 7.0, 7.85, 'task', 1, 1], ['JL 941: TT①', 9.0, 10.5, 'plan', 1]]]
+    ];
+    const laneData = [
+      [['GI 4120: TT①', 4.0, 4.75, 'un', 1], ['GI 4119: TT①', 5.6, 6.8, 'un', 1], ['JL 6777: TT①,I/P', 8.45, 9.95, 'un', 1]],
+      [['GI 4120: 機側③ - トーイングトラクター', 4.0, 4.75, 'un'], ['GI 4119: 機側③ - トーイングトラクター', 5.6, 6.8, 'un'], ['JL 6782: TT①,I/P', 8.55, 9.3, 'un', 1]],
+      [['GI 4120: 機側④ - トーイングトラクター', 4.0, 4.75, 'un'], ['GI 4119: 機側④ - トーイングトラクター', 5.6, 6.8, 'un'], ['JL 873: TT①,I/P', 8.55, 9.8, 'un', 1]],
+      [['GI 4120: 機側⑤ - トーイングトラクター', 4.0, 4.75, 'un'], ['GI 4119: 機側⑤ - トーイングトラクター', 5.6, 6.8, 'un'], ['JL 6787: TT①,I/P', 8.9, 10.5, 'un', 1]],
+      [['IJ 451: MDT', 4.5, 6.0, 'un', 1, 1], ['JL 941: LM', 9.1, 10.5, 'un', 1, 1]],
+      [['CX 509: HL①', 7.9, 9.0, 'un', 1], ['JL 873: 機側②', 9.1, 10.3, 'un', 1]],
+      [['JL 6777: 機側③', 8.45, 9.6, 'un'], ['JL 3083: BULK①', 9.6, 10.5, 'un']]
+    ];
+    const hours = [5, 6, 7, 8, 9, 10].map((h) => ({
+      label: h === 7 ? '' : `${String(h).padStart(2, '0')}:00`,
+      style: `position:absolute;top:50%;left:${p(h)}%;transform:translate(-50%,-50%);font-size:14px;font-weight:500;color:#c9cfdb`,
+      line: `position:absolute;top:0;bottom:0;left:${p(h)}%;border-left:1px solid #252b39`
+    }));
+    const showTicks = !expanded && (this.props.collapsedHint ?? 'none') === 'ticks';
+    const ticks = laneData.flat().map(([, s, e]) => ({
+      style: `position:absolute;top:24px;height:4px;left:${p(s)}%;width:${((e - s) / SPAN * 100).toFixed(3)}%;background:#7e3644;border-radius:2px;opacity:.7`
+    }));
+    const atEnd = (key) => (e) => {
+      const el = e.currentTarget;
+      const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+      if (end !== this.state[key]) this.setState({ [key]: end });
+    };
+    const panelH = expanded ? 236 : 56;
+    return {
+      hours,
+      onRosterScroll: atEnd('rosterEnd'),
+      onLanesScroll: atEnd('lanesEnd'),
+      rosterFade: !this.state.rosterEnd,
+      lanesFade: expanded && !this.state.lanesEnd,
+      chatStyle: `position:absolute;right:12px;bottom:12px;z-index:5;width:52px;height:52px;border-radius:50%;border:0;background:#2f6fdc;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer`,
+      expanded, collapsed: !expanded, expandedStr: expanded ? 'true' : 'false',
+      toggle: () => this.setState({ expanded: !expanded }),
+      crew: crewData.map(([name, bars]) => ({ name, bars: bars.map((b) => bar(b, false)) })),
+      lanes: laneData.map((bars) => ({ bars: bars.map((b) => bar(b, true)) })),
+      showTicks, ticks,
+      nowPill: `position:absolute;top:5px;left:${p(NOW)}%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:3px 10px;border:1px solid #3a4256;border-radius:5px;background:#252b3a;line-height:1.15`,
+      nowLine: `position:absolute;top:0;bottom:0;left:${p(NOW)}%;border-left:1px dashed #8a93a6;z-index:2`,
+      nowLineDashed: `position:absolute;top:0;bottom:0;left:${p(NOW)}%;border-left:1px dashed #8a93a6`,
+      hatch: `position:absolute;z-index:2;pointer-events:none;top:0;bottom:0;left:${p(NOW)}%;width:${((7.75 - NOW) / SPAN * 100).toFixed(3)}%;background:repeating-linear-gradient(135deg,rgba(80,110,170,.14) 0 6px,transparent 6px 12px)`,
+      panelStyle: `display:grid;grid-template-columns:260px minmax(0,1fr);flex-shrink:0;height:${panelH}px;border-top:2px solid #b8475a;background:#141821`,
+      panelInner: `position:relative;padding:4px 0;min-height:${panelH - 2}px;box-sizing:border-box`
+    };
+  }
+}
+</script>
+</body>
+</html>

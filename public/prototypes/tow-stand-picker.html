@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aircraft tow – inline stand picker trial</title>
+<meta name="claude:search" content="Interactive mobile prototype of an aircraft tow task card, trialling an inline stand picker that expands below the destination tile instead of a bottom sheet. Dark phone screen with a control panel to switch scenarios and location. Start tow stays disabled until a destination stand is set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --page:#141821; --screen:#1F283A; --sheet:#181D29; --modal:#181D29;
+  --field:#3B4555; --field-2:#2E3748; --group:#282D39; --line:#475161; --line-2:#3B4555;
+  --text:#FAFAFA; --text-2:#E4E9EE; --text-3:#B4BEC8; --muted:#818991;
+  --blue:#1779DA; --blue-2:#4DA4EB; --blue-sel:#1A345C; --seg:#1B467C;
+  --orange:#C66F34; --orange-2:#DB8D57; --red:#E56A77; --scrim:rgba(24,29,41,.55);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="dark"],:root[data-theme="light"]{ color-scheme: dark; }
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+input{font-family:inherit}
+input::placeholder{color:var(--muted)}
+:focus-visible{outline:2px solid var(--blue-2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{min-height:100%;display:flex;gap:40px;align-items:center;justify-content:center;padding:32px 24px;flex-wrap:wrap}
+.phone{position:relative;width:390px;max-width:100%;height:844px;max-height:calc(100dvh - 64px);min-height:700px;overflow:hidden;border-radius:36px;background:var(--screen);box-shadow:0 0 0 10px #0b0e14,0 24px 60px rgba(0,0,0,.5);flex:0 0 auto}
+.screen{padding:28px 31px 0;display:flex;flex-direction:column;gap:16px;height:100%;overflow-y:auto}
+.title{font-size:20px;line-height:32px;font-weight:600}
+.panel{width:330px;max-width:100%;display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-size:12px;line-height:20px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.h{font-size:13px;font-weight:600;color:var(--text-2)}
+.card{padding:16px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.card.moving{gap:16px}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{display:inline-flex;gap:8px;padding:8px 12px;border:0;border-radius:8px;background:var(--field-2);font-size:14px;line-height:17px;font-weight:600}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.towrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--field-2);border-bottom:1px solid var(--field-2);min-height:57px}
+.tile{flex:1 1 0;min-width:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;text-align:left;background:var(--field);border:1px solid var(--line);cursor:pointer}
+.tile .lab{font-size:12px;line-height:20px;font-weight:500;letter-spacing:.04em;color:var(--text-3)}
+.tile .val{font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+.tile .chev{flex:0 0 auto;transition:transform .18s ease}
+.tile.fixed{background:transparent;border-color:var(--line-2);cursor:default}
+.tile.empty{border:1px dashed var(--muted)}
+.tile.empty .val{font-size:14px;font-weight:500;color:var(--text-3)}
+.tile.moving{background:var(--field);border:1.5px solid var(--orange-2)}
+.tile.onmodal{background:var(--screen);border-color:var(--line-2)}
+.tile.open{border:1.5px solid var(--blue);background:var(--blue-sel)}
+.tile.open .chev{transform:rotate(180deg)}
+.btn{height:48px;border:0;border-radius:8px;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;width:100%}
+.btn.orange{background:var(--orange)} .btn.blue{background:var(--blue)} .btn.grey{background:var(--field);color:var(--text-3)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.link{background:transparent;color:var(--text-3);padding-top:8px}
+.btn.link.small{height:28px;padding:8px 16px 0;line-height:20px}
+.hint{margin:-4px 0 0;font-size:12px;line-height:20px;color:var(--muted);text-align:center}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.modal{position:absolute;left:31px;right:31px;padding:20px;border-radius:10px;background:var(--modal);border:1px solid var(--line-2);display:flex;flex-direction:column;gap:16px}
+.modal h2{margin:0;font-size:18px;line-height:28px;font-weight:600}
+.modal p{margin:0;font-size:14px;line-height:22px;color:var(--text-3)}
+.small-label{font-size:12px;line-height:20px;font-weight:500;color:var(--text-3)}
+.field{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;border:1.5px solid var(--line-2);background:var(--screen);font-size:16px;font-weight:600;color:var(--text-3)}
+.field.date{flex:0 0 170px} .field.time{flex:1 1 auto}
+.field.cleared{color:var(--muted)}
+.field input{width:72px;border:0;outline:none;background:transparent;color:var(--text-3);font-size:16px;font-weight:600;color-scheme:dark}
+.picker{display:flex;flex-direction:column;gap:8px;padding:12px;margin-top:-4px;border-radius:10px;background:var(--sheet);border:1px solid var(--line-2);animation:drop .18s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:10px 12px;border-radius:8px;background:var(--field)}
+.search input{flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;font-size:16px;color:var(--text)}
+.list{max-height:232px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.group{flex:0 0 auto;display:flex;flex-direction:column;border-radius:8px;background:var(--group);border:1px solid var(--line);overflow:hidden}
+.srow{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;font-size:14px;color:var(--text);cursor:pointer}
+.srow:last-child{border-bottom:0}
+.srow.sel{background:var(--blue-sel);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.check{width:22px;height:22px;border-radius:11px;background:var(--blue);display:flex;align-items:center;justify-content:center}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:10px;background:var(--field-2)}
+.seg button{height:38px;border:0;border-radius:8px;font-size:14px;font-weight:600;color:var(--text-3);background:transparent;cursor:pointer}
+.seg button.on{background:var(--seg);color:var(--text)}
+.scen{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:8px;text-align:left;font-size:14px;cursor:pointer;border:1px solid var(--line-2);background:var(--screen)}
+.scen.on{border:1.5px solid var(--blue);background:var(--blue-sel)}
+.scen small{font-size:12px;color:var(--text-3)}
+.status{padding:14px;border-radius:10px;background:var(--screen);border:1px solid var(--line-2);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:22px}
+.changes{margin:0;padding-left:18px;font-size:13px;line-height:20px;color:var(--text-3)}
+.changes li+li{margin-top:4px}
+.restart{height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+@media (max-width: 760px){
+  .wrap{padding:0;gap:24px}
+  .phone{width:100%;height:100dvh;max-height:none;min-height:640px;border-radius:0;box-shadow:none}
+  .panel{padding:0 20px 32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone" aria-label="Phone prototype"></div>
+  <aside class="panel" id="panel" aria-label="Prototype controls"></aside>
+</div>
+<script>
+(function(){
+  const ICON = {
+    arrow:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B4BEC8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+    chev:'<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B4BEC8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E9EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    check:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>',
+    clock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    trash:'<svg width="14" height="14" viewBox="0 0 24 24" fill="#E56A77" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Z"/></svg>'
+  };
+  const STANDS = ['107','108','110','210','211','212','213','214','215','R21','R22'];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2,'0');
+  const mins = t => { const p = String(t||'0:0').split(':'); return parseInt(p[0],10)*60 + parseInt(p[1],10); };
+  const fmtDur = m => { m = Math.max(0,m); return m >= 60 ? Math.floor(m/60)+'h '+(m%60)+'m' : m+'m'; };
+
+  let S;
+  function fresh(scenario, atStand){
+    const planned = scenario === 'planned' ? '214' : null;
+    return { scenario, stage:'idle', from:'109', to:planned, pt:planned, overlay:null, picker:false, query:'', atStand:!!atStand, elapsed:0,
+      startT:'22:24', endT:'22:27', dStart:'22:24', dEnd:'22:27', cleared:false, focus:false };
+  }
+  S = fresh('unknown', false);
+  const set = patch => { Object.assign(S, patch); render(); };
+
+  function tile(val, mode, label, action, open){
+    const tag = mode === 'fixed' ? 'div' : 'button';
+    const act = action ? ' data-action="'+action+'"' : '';
+    let cls = 'tile';
+    if (mode === 'fixed') cls += ' fixed';
+    else if (open) cls += ' open';
+    else if (!val) cls += ' empty';
+    else if (mode === 'moving') cls += ' moving';
+    else if (mode === 'onmodal') cls += ' onmodal';
+    const v = val || 'Set stand';
+    const aria = tag === 'button' ? ' type="button"'+(action==='picker'?' aria-expanded="'+(open?'true':'false')+'" aria-controls="picker"':'') : '';
+    return '<'+tag+' class="'+cls+'"'+act+aria+'><span class="lab">'+label+'</span><span class="val">'+esc(v)+'</span>'+(action==='picker'?ICON.chev:'')+'</'+tag+'>';
+  }
+
+  function towLabel(){
+    if (S.stage === 'moving') return 'Aircraft tow • '+pad(Math.floor(S.elapsed/60))+':'+pad(S.elapsed%60);
+    if (S.stage === 'ended') return 'Aircraft tow • '+fmtDur(mins(S.endT)-mins(S.startT));
+    return 'Aircraft tow';
+  }
+  function taskTimer(){ return S.stage === 'moving' ? pad(3+Math.floor(S.elapsed/60))+':'+pad(S.elapsed%60) : '00:01'; }
+
+  function pickerHTML(){
+    return '<div class="picker" id="picker" role="region" aria-label="Destination stand">'
+      + '<label class="search">'+ICON.search+'<input id="q" type="text" placeholder="Search stands" aria-label="Search stands" value="'+esc(S.query)+'" autocomplete="off"></label>'
+      + '<div class="list" id="list">'+listHTML()+'</div></div>';
+  }
+
+  function cardHTML(){
+    const idle = S.stage==='idle', moving = S.stage==='moving', ended = S.stage==='ended';
+    const right = idle
+      ? '<span style="font-size:12px;line-height:20px;font-weight:500;color:var(--muted)">not started</span>'
+      : '<button type="button" class="pill" data-action="edit" aria-label="Edit tow times" style="cursor:pointer"><span style="color:var(--text-2)">'+S.startT+'</span><span style="color:'+(moving?'var(--muted)':'var(--text-2)')+'">–</span><span style="color:'+(moving?'var(--muted)':'var(--text-2)')+'">'+(moving?'now':S.endT)+'</span></button>';
+    const mainLabel = idle ? 'Start tow' : (moving ? 'End tow' : 'Complete task');
+    const disabled = idle && !S.to;
+    return '<div class="card'+(moving?' moving':'')+'">'
+      + '<div class="between" style="align-items:flex-start"><div style="display:flex;flex-direction:column">'
+      + '<span class="row" style="font-size:12px;line-height:20px;font-weight:500;color:var(--text-3)"><span class="dot" style="background:var(--blue-2)"></span>In progress</span>'
+      + '<span id="taskTimer" style="font-size:18px;line-height:28px;font-weight:600">'+taskTimer()+'</span></div>'
+      + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="pill"><span style="color:var(--text-2)">21:24</span><span style="color:var(--muted)">–</span><span style="color:var(--muted)">now</span></span>'
+      + '<span style="font-size:12px;line-height:20px;font-weight:500;color:var(--muted)">Planned: 21:22 – 22:22</span></div></div>'
+      + '<div class="towrow"><span class="row" style="font-size:14px;line-height:22px;font-weight:500;color:var(--text-2)">'+(idle?'':'<span class="dot" style="background:var(--orange-2)"></span>')+'<span id="towLabel">'+towLabel()+'</span></span>'+right+'</div>'
+      + '<div class="row">'+tile(S.from,'fixed','FROM')+ICON.arrow+tile(S.to, moving?'moving':'set','TO', ended?null:'picker', S.picker)+'</div>'
+      + (S.picker ? pickerHTML() : '')
+      + '<button type="button" class="btn '+(ended?'blue':'orange')+'" data-action="main"'+(disabled?' disabled aria-describedby="needStand"':'')+'>'+mainLabel+'</button>'
+      + (disabled && !S.picker ? '<p class="hint" id="needStand">Set a destination stand to start the tow.</p>' : '')
+      + '</div>';
+  }
+
+  function confirmHTML(){
+    return '<div class="scrim" data-action="close"></div><div class="modal" role="dialog" aria-label="Start the aircraft tow" style="top:220px">'
+      + '<div style="display:flex;flex-direction:column;gap:12px"><h2>Start the aircraft tow?</h2><p>Your location will be used as the aircraft’s position until you end the tow. Keep your phone with you.</p></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px"><span class="small-label">STANDS</span><div class="row">'+tile(S.from,'fixed','From')+ICON.arrow+tile(S.to,'onmodal','TO','changeStand')+'</div></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn orange" data-action="start">Start tow</button><button type="button" class="btn link" data-action="close">Cancel</button></div></div>';
+  }
+
+  function listHTML(){
+    const q = S.query.trim().toLowerCase();
+    const planned = S.pt;
+    const row = (n, sel) => '<button type="button" class="srow'+(sel?' sel':'')+'" data-action="pick" data-stand="'+esc(n)+'"><span>Stand '+esc(n)+'</span>'+(sel?'<span class="check">'+ICON.check+'</span>':'')+'</button>';
+    const items = STANDS.filter(n => !q || n.toLowerCase().includes(q)).filter(n => q || n !== planned);
+    let h = '';
+    if (planned && !q){
+      h += '<span class="small-label" style="flex:0 0 auto">PLANNED</span><div class="group">'+row(planned, S.to===planned)+'</div><span class="small-label" style="flex:0 0 auto">ALL STANDS</span>';
+    }
+    if (items.length) h += '<div class="group">'+items.map(n=>row(n, S.to===n)).join('')+'</div>';
+    else h += '<span style="padding:4px 0;font-size:14px;color:var(--text-3)">No stands match “'+esc(S.query)+'”.</span>';
+    return h;
+  }
+
+  function endHTML(){
+    const body = S.atStand ? 'You’re at Stand '+esc(S.to)+'. Ending the tow places the aircraft here.' : 'Not currently at the stand. Please update the time to reflect the aircraft’s arrival.';
+    return '<div class="scrim" data-action="close"></div><div class="modal" role="dialog" aria-label="End the tow" style="top:200px">'
+      + '<div style="display:flex;flex-direction:column;gap:12px"><h2>End the tow at Stand '+esc(S.to)+'?</h2><p>'+body+'</p></div>'
+      + '<div style="display:flex;flex-direction:column;gap:2px"><span class="small-label">Tow ended</span><div class="row"><span class="field date">'+ICON.cal+'Jul 14, 2026</span><span class="field time">'+ICON.clock+'15:11</span></div></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn orange" data-action="endSnap">End tow at Stand '+esc(S.to)+'</button><button type="button" class="btn link" data-action="close">Cancel</button></div></div>';
+  }
+
+  function editHTML(){
+    const ended = S.stage === 'ended';
+    const orderError = ended && !S.cleared && mins(S.dEnd) <= mins(S.dStart);
+    const dur = ended ? fmtDur(mins(S.dEnd)-mins(S.dStart)) : fmtDur(70+Math.floor(S.elapsed/60));
+    const durColor = ended ? 'var(--blue-2)' : 'var(--orange-2)';
+    const timeRow = (label, key, withClear) => {
+      const clear = !withClear ? '' : (S.cleared
+        ? '<button type="button" data-action="undoClear" style="height:28px;padding:0 2px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--blue-2);cursor:pointer">Undo clear</button>'
+        : '<button type="button" data-action="clear" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 2px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--red);cursor:pointer">'+ICON.trash+'Clear</button>');
+      const time = S.cleared
+        ? '<span class="field time cleared">'+ICON.clock+'--:--</span>'
+        : '<label class="field time">'+ICON.clock+'<input type="time" data-time="'+key+'" value="'+S[key]+'" aria-label="'+label+' time"></label>';
+      return '<div style="display:flex;flex-direction:column;gap:2px"><div class="between" style="min-height:28px"><span class="small-label">'+label+'</span>'+clear+'</div>'
+        + '<div class="row"><span class="field date'+(S.cleared?' cleared':'')+'">'+ICON.cal+(S.cleared?'No date':'Jul 14, 2026')+'</span>'+time+'</div></div>';
+    };
+    return '<div class="scrim" data-action="cancelEdit"></div><div class="modal" role="dialog" aria-label="Edit tow times" style="top:'+(ended?170:220)+'px">'
+      + '<div class="between"><h2 style="color:var(--text-2)">'+(ended?'Edit duration':'Edit start time')+'</h2><span class="row" style="font-size:14px;line-height:22px;font-weight:500;color:'+durColor+'"><span class="dot" style="background:'+durColor+'"></span>'+dur+'</span></div>'
+      + '<div style="display:flex;flex-direction:column;gap:12px">'+timeRow('Start','dStart',true)+(ended?timeRow('End','dEnd',false):'')
+      + (orderError?'<span style="align-self:flex-end;font-size:12px;line-height:20px;color:var(--red)">End time must be after the start time.</span>':'')+'</div>'
+      + (S.cleared?'<p role="alert">Clearing the start time resets the tow and moves the aircraft back to Stand '+esc(S.from)+'.</p>':'')
+      + '<div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn '+(S.cleared?'orange':'blue')+'" style="height:45px" data-action="submitEdit"'+(orderError?' disabled':'')+'>'+(S.cleared?'Reset tow':'Submit')+'</button>'
+      + '<button type="button" class="btn link small" data-action="cancelEdit">Cancel</button></div></div>';
+  }
+
+  function status(){
+    if (S.overlay === 'confirm') return 'Confirm start. Tapping the destination closes this and expands the inline picker on the card.';
+    if (S.overlay === 'end') return S.atStand ? 'End tow at the destination stand.' : 'End tow away from the stand: same single option, with a prompt to check the time.';
+    if (S.overlay === 'edit') return S.cleared ? 'Times cleared: the same modal offers Reset tow (back to Stand '+S.from+').' : (S.stage==='ended' ? 'Edit start and end. Clear wipes both and resets the tow.' : 'Edit start time. Clear wipes it and resets the tow.');
+    if (S.picker) return S.stage === 'moving' ? 'Changing the destination during the tow, inline below the TO tile.' : 'Stand picker expanded inline. Picking a stand fills TO and collapses the list; tap the tile again to close.';
+    if (S.stage === 'moving') return 'Aircraft moving. Tap TO to change destination, or the time pill to edit or clear the start time.';
+    if (S.stage === 'ended') return 'Tow ended. Tap the time pill to edit times or clear them.';
+    return S.to ? 'Before the tow. Destination set, so Start tow is enabled and opens the confirmation.' : 'Before the tow. No destination yet, so Start tow is disabled. Tap the TO tile to pick a stand.';
+  }
+
+  function panelHTML(){
+    const scen = [['unknown','No destination yet','FROM 109 comes from the backend. Start tow is disabled until a stand is set.'],['planned','Destination planned','109 → 214. Start tow opens the confirmation.']];
+    return '<div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow">Aircraft tow · inline picker trial</span><span style="font-size:14px;line-height:22px;color:var(--text-2)">Tap the TO tile, Start tow, End tow and the time pill on the phone.</span></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px"><span class="h">What changed from the sheet version</span><ul class="changes"><li>No bottom sheet: the stand list expands right below the TO tile.</li><li>One Start tow button, on the card only.</li><li>Start tow is disabled until a destination stand is set.</li></ul></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px"><span class="h">Starting scenario</span>'+scen.map(s=>'<button type="button" class="scen'+(S.scenario===s[0]?' on':'')+'" data-action="scenario" data-id="'+s[0]+'"><span style="font-weight:600">'+s[1]+'</span><small>'+s[2]+'</small></button>').join('')+'</div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px"><span class="h">Your location (for End tow)</span><div class="seg"><button type="button" class="'+(S.atStand?'':'on')+'" data-action="away">Away from stand</button><button type="button" class="'+(S.atStand?'on':'')+'" data-action="at">At destination</button></div></div>'
+      + '<button type="button" class="restart" data-action="restart">Restart scenario</button>'
+      + '<div class="status"><span class="eyebrow">Now showing</span><span>'+status()+'</span></div>';
+  }
+
+  function render(){
+    const phone = document.getElementById('phone');
+    let h = '<div class="screen"><span class="title">MW 242 · Aircraft tow</span>'+cardHTML()+'</div>';
+    if (S.overlay === 'confirm') h += confirmHTML();
+    if (S.overlay === 'end') h += endHTML();
+    if (S.overlay === 'edit') h += editHTML();
+    phone.innerHTML = h;
+    document.getElementById('panel').innerHTML = panelHTML();
+    const q = document.getElementById('q');
+    if (q && S.focus){ S.focus = false; q.focus({preventScroll:true}); }
+    const p = document.getElementById('picker');
+    if (p && p.scrollIntoView) p.scrollIntoView({block:'nearest'});
+  }
+
+  function openPicker(){ if (S.stage === 'ended') return; set({ overlay:null, picker:true, query:'', focus:true }); }
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]'); if (!el || el.disabled) return;
+    const a = el.dataset.action;
+    switch(a){
+      case 'main':
+        if (S.stage === 'idle'){ if (S.to) set({ overlay:'confirm', picker:false, query:'' }); }
+        else if (S.stage === 'moving') set({ overlay:'end', picker:false, query:'' });
+        else set(fresh(S.scenario, S.atStand));
+        break;
+      case 'picker': if (S.picker) set({ picker:false, query:'' }); else openPicker(); break;
+      case 'changeStand': openPicker(); break;
+      case 'pick': set({ to: el.dataset.stand, picker:false, query:'' }); break;
+      case 'close': set({ overlay:null }); break;
+      case 'start': set({ stage:'moving', overlay:null, elapsed:0 }); break;
+      case 'endSnap': set({ overlay:null, stage:'ended', endT:'22:27' }); break;
+      case 'edit': set({ overlay:'edit', picker:false, cleared:false, dStart:S.startT, dEnd:S.endT }); break;
+      case 'clear': set({ cleared:true }); break;
+      case 'undoClear': set({ cleared:false }); break;
+      case 'cancelEdit': set({ overlay:null, cleared:false }); break;
+      case 'submitEdit':
+        if (S.cleared) set({ overlay:null, stage:'idle', elapsed:0, cleared:false, startT:'22:24', endT:'22:27' });
+        else set({ overlay:null, startT:S.dStart, endT:S.dEnd });
+        break;
+      case 'scenario': set(fresh(el.dataset.id, S.atStand)); break;
+      case 'away': set({ atStand:false }); break;
+      case 'at': set({ atStand:true }); break;
+      case 'restart': set(fresh(S.scenario, S.atStand)); break;
+    }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'q'){ S.query = e.target.value; document.getElementById('list').innerHTML = listHTML(); }
+  });
+  document.addEventListener('change', e => {
+    const k = e.target.dataset && e.target.dataset.time;
+    if (k && e.target.value){ S[k] = e.target.value; render(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.picker){ set({ picker:false, query:'' }); }
+  });
+  setInterval(() => {
+    if (S.stage !== 'moving') return;
+    S.elapsed += 1;
+    const t = document.getElementById('taskTimer'); if (t) t.textContent = taskTimer();
+    const l = document.getElementById('towLabel'); if (l) l.textContent = towLabel();
+  }, 1000);
+  render();
+})();
+</script>
+</body>
+</html>

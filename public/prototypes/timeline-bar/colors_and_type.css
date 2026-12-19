@@ -1,0 +1,374 @@
+/* =========================================================================
+   MW Mobile — Colors & Typography
+   Dark mode is the default surface. Light mode applied via [data-theme="light"].
+   ========================================================================= */
+
+/* Inter — local files (18pt for body, 24pt for medium, 28pt for display) */
+@font-face { font-family: "Inter"; font-weight: 100; font-style: normal; src: url("fonts/Inter_18pt-Thin.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 100; font-style: italic; src: url("fonts/Inter_18pt-ThinItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 200; font-style: normal; src: url("fonts/Inter_18pt-ExtraLight.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 200; font-style: italic; src: url("fonts/Inter_18pt-ExtraLightItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 300; font-style: normal; src: url("fonts/Inter_18pt-Light.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 300; font-style: italic; src: url("fonts/Inter_18pt-LightItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: normal; src: url("fonts/Inter_18pt-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: italic; src: url("fonts/Inter_18pt-Italic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 500; font-style: normal; src: url("fonts/Inter_18pt-Medium.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 500; font-style: italic; src: url("fonts/Inter_18pt-MediumItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: normal; src: url("fonts/Inter_18pt-SemiBold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: italic; src: url("fonts/Inter_18pt-SemiBoldItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 700; font-style: normal; src: url("fonts/Inter_18pt-Bold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 700; font-style: italic; src: url("fonts/Inter_18pt-BoldItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 800; font-style: normal; src: url("fonts/Inter_18pt-ExtraBold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 800; font-style: italic; src: url("fonts/Inter_18pt-ExtraBoldItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 900; font-style: normal; src: url("fonts/Inter_18pt-Black.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 900; font-style: italic; src: url("fonts/Inter_18pt-BlackItalic.ttf") format("truetype"); font-display: swap; }
+
+/* Inter Display — for headings 24px+ (use font-family: "Inter Display") */
+@font-face { font-family: "Inter Display"; font-weight: 400; font-style: normal; src: url("fonts/Inter_28pt-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter Display"; font-weight: 500; font-style: normal; src: url("fonts/Inter_28pt-Medium.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter Display"; font-weight: 600; font-style: normal; src: url("fonts/Inter_28pt-SemiBold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter Display"; font-weight: 700; font-style: normal; src: url("fonts/Inter_28pt-Bold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter Display"; font-weight: 800; font-style: normal; src: url("fonts/Inter_28pt-ExtraBold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter Display"; font-weight: 900; font-style: normal; src: url("fonts/Inter_28pt-Black.ttf") format("truetype"); font-display: swap; }
+
+/* -------------------------------------------------------------------------
+   PRIMITIVE PALETTE — HALO scale + tonal Blue / Red / Yellow / Green
+   ------------------------------------------------------------------------- */
+:root {
+  /* HALO neutral grays */
+  --halo-grey-100: #fafafa;
+  --halo-grey-200: #e9edf1;
+  --halo-grey-300: #e4e9ee;
+  --halo-grey-400: #dce1e5;
+  --halo-grey-500: #c8d0d7;
+  --halo-grey-600: #b4bec8;
+  --halo-grey-700: #818991;
+  --halo-grey-800: #475161;
+  --halo-grey-900: #3b4555;
+
+  /* HALO slate (the dark surface family) */
+  --halo-slate-a: #282d39;
+  --halo-slate-b: #2e3748;
+  --halo-slate-c: #2b3851;
+  --halo-slate-d: #1f283a;
+  --halo-slate-e: #181d29;
+  --halo-slate-f: #131620;
+
+  /* Blue — brand */
+  --blue-100: #e6f2fc;
+  --blue-200: #bfdff8;
+  --blue-300: #8ac3f2;
+  --blue-400: #4da4eb;
+  --blue-500: #1779da;
+  --blue-800: #1b467c;
+  --blue-900: #1a345c;
+
+  /* Red — critical */
+  --red-300: #f09aa2;
+  --red-400: #e56a77;
+  --red-500: #cc3e52;
+  --red-600: #a82f41;
+  --red-800: #4e1d28;
+
+  /* Green — positive */
+  --green-200: #c1e4d6;
+  --green-500: #46ad85;
+  --green-600: #358a6b;
+  --green-800: #205141;
+
+  /* Yellow — warning */
+  --yellow-200: #fff3c4;
+  --yellow-400: #ffdf70;
+  --yellow-500: #ffd964;
+  --yellow-700: #b38c02;
+  --yellow-800: #5e4b02;
+}
+
+/* Static content tokens — mode-independent (don't get overridden by
+   [data-theme="light"]). Use for status visualizations that need to read
+   the same across themes: progress rings, status dots on maps, etc. */
+:root {
+  --content-static-warning: var(--yellow-500);
+  --content-static-positive: var(--green-500);
+  --content-static-critical: var(--red-400);
+  --content-static-info: var(--blue-400);
+}
+
+/* -------------------------------------------------------------------------
+   SEMANTIC TOKENS — Dark mode (default)
+   ------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  /* Surface */
+  --surface-primary: var(--halo-slate-d);
+  --surface-secondary: var(--halo-slate-c);
+  --surface-tertiary: var(--halo-slate-b);
+  --surface-modal: var(--halo-slate-e);
+  --surface-nav-bar: var(--halo-slate-e);
+  --surface-alert-nav-bar: var(--halo-slate-f);
+  --surface-alert: rgba(24, 29, 41, 0.9);
+  --surface-alert-permanent: var(--halo-slate-e);
+  --surface-bottom-sheet-primary: var(--halo-slate-e);
+  --surface-bottom-sheet-secondary: var(--halo-slate-a);
+  --surface-chat: var(--halo-slate-c);
+  --surface-pill-default: var(--halo-grey-800);
+  --surface-info: var(--blue-800);
+  --surface-positive: var(--green-800);
+  --surface-warning: var(--yellow-800);
+  --surface-critical: var(--red-800);
+  --surface-invert-static: var(--halo-grey-400);
+
+  /* Content */
+  --content-primary: var(--halo-grey-100);
+  --content-primary-50: rgba(250, 250, 250, 0.5);
+  --content-secondary: var(--halo-grey-300);
+  --content-tertiary: var(--halo-grey-600);
+  --content-muted: var(--halo-grey-700);
+  --content-invert: var(--halo-slate-e);
+  --content-invert-static: var(--halo-slate-e);
+  --content-brand: var(--blue-500);
+  --content-link: var(--blue-500);
+  --content-info: var(--blue-400);
+  --content-positive: var(--green-500);
+  --content-warning: var(--yellow-400);
+  --content-critical: var(--red-400);
+  --content-notification: var(--blue-500);
+  --content-selected: var(--halo-grey-100);
+
+  /* Border */
+
+  /* Button */
+  --button-surface-primary: var(--blue-500);
+  --button-surface-secondary: var(--halo-slate-c);
+  --button-surface-tertiary: var(--halo-grey-900);
+  --button-surface-card: var(--halo-grey-900);
+  --button-surface-disabled: var(--blue-800);
+  --button-content-disabled: var(--halo-grey-700);
+
+  /* Input */
+  --input-surface: var(--halo-grey-800);
+  --input-border: var(--halo-grey-800);
+  --input-surface-selected: var(--blue-900);
+  --input-surface-selection-field: var(--halo-slate-d);
+  --input-surface-selection-field-selected: var(--halo-slate-c);
+  --input-border-selection-field: var(--halo-grey-100);
+  --input-surface-switch: var(--halo-slate-e);
+  --input-surface-toggle: var(--halo-grey-900);
+
+  /* Overlay */
+  --overlay-bottom-sheet: var(--halo-slate-b);
+  --overlay-gradient-dark: rgba(24, 29, 41, 0.9);
+  --overlay-gradient-light: rgba(43, 56, 81, 0.9);
+  --overlay-scrim: rgba(24, 29, 41, 0.5);
+}
+
+/* -------------------------------------------------------------------------
+   SEMANTIC TOKENS — Light mode
+   ------------------------------------------------------------------------- */
+[data-theme="light"] {
+  /* Surface */
+  --surface-primary: var(--halo-grey-100);
+  --surface-secondary: var(--halo-grey-300);
+  --surface-tertiary: var(--halo-grey-200);
+  --surface-modal: var(--halo-grey-400);
+  --surface-nav-bar: var(--halo-slate-e);
+  --surface-alert-nav-bar: var(--halo-grey-400);
+  --surface-alert: rgba(228, 233, 238, 0.9);
+  --surface-alert-permanent: var(--halo-grey-500);
+  --surface-bottom-sheet-primary: var(--halo-grey-500);
+  --surface-bottom-sheet-secondary: var(--halo-grey-400);
+  --surface-chat: var(--halo-slate-c);
+  --surface-pill-default: var(--halo-grey-500);
+  --surface-info: var(--blue-300);
+  --surface-positive: var(--green-200);
+  --surface-warning: var(--yellow-200);
+  --surface-critical: var(--red-300);
+  --surface-invert-static: var(--halo-grey-400);
+
+  /* Content */
+  --content-primary: var(--halo-slate-e);
+  --content-primary-50: rgba(24, 29, 41, 0.5);
+  --content-secondary: var(--halo-slate-c);
+  --content-tertiary: var(--halo-slate-d);
+  --content-muted: var(--halo-grey-700);
+  --content-invert: var(--halo-grey-300);
+  --content-invert-static: var(--halo-slate-e);
+  --content-brand: var(--blue-500);
+  --content-link: var(--blue-800);
+  --content-info: var(--blue-800);
+  --content-positive: var(--green-800);
+  --content-warning: var(--yellow-800);
+  --content-critical: var(--red-800);
+  --content-notification: var(--blue-500);
+  --content-selected: var(--halo-slate-c);
+
+  /* Border */
+  --border-primary: var(--halo-grey-500);
+  --border-divider: var(--halo-grey-600);
+  --border-divider-secondary: var(--halo-grey-600);
+  --border-nav-bar: var(--halo-slate-a);
+  --border-bottom-sheet-primary: var(--halo-grey-600);
+  --border-selected: var(--blue-500);
+
+  /* Button */
+  --button-surface-primary: var(--blue-500);
+  --button-surface-secondary: var(--halo-grey-600);
+  --button-surface-tertiary: var(--halo-grey-500);
+  --button-surface-card: var(--halo-grey-400);
+  --button-surface-disabled: var(--blue-300);
+  --button-content-disabled: var(--blue-100);
+
+  /* Input */
+  --input-surface: var(--halo-grey-600);
+  --input-border: var(--halo-grey-700);
+  --input-surface-selected: var(--blue-200);
+  --input-surface-selection-field: var(--halo-grey-300);
+  --input-surface-selection-field-selected: var(--halo-grey-500);
+  --input-border-selection-field: var(--halo-slate-c);
+  --input-surface-switch: var(--halo-slate-c);
+  --input-surface-toggle: var(--halo-grey-200);
+
+  /* Overlay */
+  --overlay-bottom-sheet: rgba(228, 233, 238, 0.9);
+  --overlay-gradient-dark: rgba(228, 233, 238, 0.9);
+  --overlay-gradient-light: rgba(250, 250, 250, 0.9);
+  --overlay-scrim: rgba(228, 233, 238, 0.5);
+}
+
+/* -------------------------------------------------------------------------
+   TYPOGRAPHY — sizes (Regular mode is default), weights, line-heights
+   Modes: small / regular / large adjust the scale.
+   ------------------------------------------------------------------------- */
+:root,
+[data-type-scale="regular"] {
+  --font-family-halo: "Inter", "Scandia", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --font-size-400: 12px;
+  --font-size-500: 14px;
+  --font-size-600: 16px;
+  --font-size-700: 18px;
+  --font-size-900: 20px;
+
+  --line-height-400: 20px;
+  --line-height-500: 22px;
+  --line-height-600: 24px;
+  --line-height-700: 28px;
+  --line-height-900: 32px;
+
+  --letter-spacing-100: 0.05px;
+
+  --item-progress-bar: 45px;
+  --item-start-end-time: 42px;
+}
+
+[data-type-scale="small"] {
+  --font-size-400: 10px;
+  --font-size-500: 12px;
+  --font-size-600: 14px;
+  --font-size-700: 16px;
+  --font-size-900: 18px;
+
+  --line-height-400: 16px;
+  --line-height-500: 16px;
+  --line-height-600: 20px;
+  --line-height-700: 24px;
+  --line-height-900: 28px;
+
+  --item-progress-bar: 36px;
+  --item-start-end-time: 38px;
+}
+
+[data-type-scale="large"] {
+  --font-size-400: 14px;
+  --font-size-500: 16px;
+  --font-size-600: 18px;
+  --font-size-700: 20px;
+  --font-size-900: 22px;
+
+  --line-height-400: 24px;
+  --line-height-500: 24px;
+  --line-height-600: 28px;
+  --line-height-700: 31px;
+  --line-height-900: 32px;
+
+  --item-progress-bar: 45px;
+  --item-start-end-time: 46px;
+}
+
+/* Weights */
+:root {
+  --fw-100: 100; --fw-200: 200; --fw-300: 300; --fw-400: 400;
+  --fw-500: 500; --fw-600: 600; --fw-700: 700; --fw-800: 800; --fw-900: 900;
+}
+
+/* -------------------------------------------------------------------------
+   TYPE STYLES — semantic recipes (from the Figma styles screenshot)
+     weight · size/line-height
+   ------------------------------------------------------------------------- */
+.mw-title-900       { font-family: var(--font-family-halo); font-weight: 600; font-size: 20px; line-height: 32px; }
+.mw-title-700       { font-family: var(--font-family-halo); font-weight: 500; font-size: 18px; line-height: 28px; }
+.mw-title-600       { font-family: var(--font-family-halo); font-weight: 400; font-size: 16px; line-height: 24px; }
+
+.mw-description-600 { font-family: var(--font-family-halo); font-weight: 600; font-size: 16px; line-height: 24px; }
+.mw-description-500 { font-family: var(--font-family-halo); font-weight: 500; font-size: 14px; line-height: 22px; }
+.mw-description-400 { font-family: var(--font-family-halo); font-weight: 400; font-size: 12px; line-height: 20px; }
+
+.mw-button-500      { font-family: var(--font-family-halo); font-weight: 500; font-size: 16px; line-height: 20px; }
+.mw-button-400      { font-family: var(--font-family-halo); font-weight: 400; font-size: 14px; line-height: normal; }
+
+.mw-chat            { font-family: var(--font-family-halo); font-weight: 500; font-size: 14px; line-height: 28px; }
+
+.mw-status-meta-600     { font-family: var(--font-family-halo); font-weight: 600; font-size: 16px; line-height: 24px; }
+.mw-status-meta-600-cap { font-family: var(--font-family-halo); font-weight: 600; font-size: 16px; line-height: 24px; text-transform: uppercase; letter-spacing: 0.05em; }
+.mw-status-meta-500     { font-family: var(--font-family-halo); font-weight: 500; font-size: 14px; line-height: 22px; }
+.mw-status-meta-500-cap { font-family: var(--font-family-halo); font-weight: 500; font-size: 14px; line-height: 22px; text-transform: uppercase; letter-spacing: 0.05em; }
+.mw-status-meta-400     { font-family: var(--font-family-halo); font-weight: 400; font-size: 12px; line-height: 20px; }
+.mw-status-meta-400-cap { font-family: var(--font-family-halo); font-weight: 400; font-size: 12px; line-height: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Element defaults — when used without a class, sensible defaults */
+body { font-family: var(--font-family-halo); color: var(--content-primary); background: var(--surface-primary); }
+h1   { font: 600 20px/32px var(--font-family-halo); }
+h2   { font: 500 18px/28px var(--font-family-halo); }
+h3   { font: 400 16px/24px var(--font-family-halo); }
+p    { font: 400 14px/22px var(--font-family-halo); color: var(--content-secondary); }
+small{ font: 400 12px/20px var(--font-family-halo); color: var(--content-tertiary); }
+
+/* -------------------------------------------------------------------------
+   SPACING — Mobile is default; Tablet via [data-device="tablet"]
+   ------------------------------------------------------------------------- */
+:root,
+[data-device="mobile"] {
+  --pad-100: 2px;
+  --pad-200: 4px;
+  --pad-300: 8px;
+  --pad-400: 12px;
+  --pad-500: 16px;
+  --pad-550: 20px;
+
+  --screen-pad-page: 16px;
+  --screen-pad-bottom-side-sheet: 24px;
+  --screen-pad-bottom-button-ipad: 32px;
+  --screen-pad-safe-area: 40px;
+  --screen-pad-bottom-button-text: 49px;
+  --screen-pad-bottom-button: 80px;
+
+  --space-100: 2px;
+  --space-300: 8px;
+  --space-400: 12px;
+  --space-500: 16px;
+  --space-600: 24px;
+  --space-800: 40px;
+}
+
+[data-device="tablet"] {
+  --screen-pad-page: 20px;
+}
+
+/* Radii (derived from typical mobile patterns; tune as system formalizes) */
+:root {
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}

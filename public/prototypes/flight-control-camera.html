@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moonware – Flight Control</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background:#0f1322; color:#fff; height:100vh; display:flex; overflow:hidden; font-size:13px; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:200px; background:#0d1120; border-right:1px solid #1e2540; display:flex; flex-direction:column; flex-shrink:0; padding-top:12px; }
+.logo { display:flex; align-items:center; gap:8px; padding:10px 16px 20px; }
+.logo-icon { width:28px; height:28px; background:#1e2540; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.logo-text { font-weight:700; font-size:14px; letter-spacing:0.5px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 16px; color:#6b7a99; cursor:pointer; border-radius:0; font-size:12.5px; transition:all .15s; }
+.nav-item:hover { color:#c0c8dc; background:#1a1f2e; }
+.nav-item.active { color:#fff; background:#1a2240; border-right:2px solid #3b82f6; }
+.nav-item svg { width:15px; height:15px; flex-shrink:0; }
+.nav-expand { margin-left:auto; font-size:10px; opacity:.5; }
+
+/* ── MAIN ── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* topbar */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-bottom:1px solid #1e2540; flex-shrink:0; }
+.search { display:flex; align-items:center; gap:8px; background:#1a1f2e; border:1px solid #252d45; border-radius:8px; padding:7px 14px; width:480px; color:#6b7a99; font-size:13px; }
+.user-chip { display:flex; align-items:center; gap:8px; background:#1a1f2e; border:1px solid #252d45; border-radius:8px; padding:6px 12px; cursor:pointer; }
+.avatar { width:26px; height:26px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+.user-info { text-align:left; }
+.user-name { font-size:12px; font-weight:600; }
+.user-role { font-size:10px; color:#6b7a99; }
+
+/* content area */
+.content { flex:1; display:flex; overflow:hidden; }
+
+/* ── GANTT AREA ── */
+.gantt-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* page header */
+.page-header { display:flex; align-items:center; gap:12px; padding:16px 20px 12px; flex-shrink:0; }
+.page-title { font-size:20px; font-weight:700; }
+.pause-btn { display:flex; align-items:center; gap:6px; background:#1a1f2e; border:1px solid #252d45; border-radius:8px; padding:6px 14px; font-size:12px; color:#c0c8dc; cursor:pointer; }
+.view-tabs { display:flex; margin-left:auto; background:#1a1f2e; border:1px solid #252d45; border-radius:8px; overflow:hidden; }
+.view-tab { padding:6px 14px; font-size:12px; color:#6b7a99; cursor:pointer; transition:all .15s; }
+.view-tab.active { background:#2563eb; color:#fff; }
+.filter-btn { display:flex; align-items:center; gap:6px; background:#1a1f2e; border:1px solid #252d45; border-radius:8px; padding:6px 14px; font-size:12px; color:#c0c8dc; cursor:pointer; margin-left:8px; }
+
+/* status bar */
+.status-bar { display:flex; align-items:center; gap:0; padding:8px 20px; background:#141927; border-bottom:1px solid #1e2540; border-top:1px solid #1e2540; flex-shrink:0; }
+.status-section { display:flex; align-items:center; gap:16px; flex:1; }
+.status-section + .status-section { border-left:1px solid #1e2540; padding-left:24px; margin-left:8px; }
+.status-label { font-size:10px; font-weight:700; letter-spacing:1px; color:#4b5573; text-transform:uppercase; margin-right:4px; }
+.status-chip { display:flex; align-items:center; gap:6px; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:500; cursor:pointer; }
+.chip-critical { background:#3b1515; color:#f87171; border:1px solid #7f1d1d; }
+.chip-normal { background:#1e2540; color:#94a3b8; border:1px solid #2a3148; }
+.chip-ack { background:#1e3a5f; color:#60a5fa; border:1px solid #1d4ed8; }
+.status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.conf-chip { display:flex; align-items:center; gap:6px; padding:3px 10px; border-radius:20px; font-size:11px; color:#4b5573; border:1px dashed #2a3148; cursor:pointer; }
+.conf-chip.confirmed { color:#4ade80; border-color:#166534; background:#1a2e1a; }
+
+/* gantt wrapper */
+.gantt-wrapper { flex:1; display:flex; overflow:hidden; }
+.flights-col { width:280px; flex-shrink:0; border-right:1px solid #1e2540; display:flex; flex-direction:column; }
+.flights-header { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-bottom:1px solid #1e2540; font-size:12px; font-weight:600; color:#94a3b8; flex-shrink:0; }
+.flights-list { overflow-y:auto; flex:1; }
+.flights-list::-webkit-scrollbar { width:3px; }
+.flights-list::-webkit-scrollbar-thumb { background:#2a3148; }
+
+.flight-row { padding:10px 16px; border-bottom:1px solid #1e2540; cursor:pointer; transition:background .15s; }
+.flight-row:hover { background:#1a1f2e; }
+.flight-row.active { background:#1a2240; }
+.fr-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; }
+.fr-name { font-size:13px; font-weight:600; }
+.fr-reg { font-size:11px; color:#6b7a99; }
+.fr-badges { display:flex; gap:4px; }
+.badge-warn { background:#3b2200; color:#fb923c; border:1px solid #92400e; border-radius:4px; padding:1px 5px; font-size:10px; font-weight:700; }
+.badge-err { background:#3b1515; color:#f87171; border:1px solid #7f1d1d; border-radius:4px; padding:1px 5px; font-size:10px; font-weight:700; }
+.fr-caution { font-size:10px; color:#fb923c; margin-top:2px; }
+
+/* timeline */
+.timeline-area { flex:1; overflow-x:auto; overflow-y:auto; position:relative; }
+.timeline-area::-webkit-scrollbar { height:4px; width:3px; }
+.timeline-area::-webkit-scrollbar-thumb { background:#2a3148; }
+.timeline-header { display:flex; align-items:center; padding:10px 20px; border-bottom:1px solid #1e2540; position:sticky; top:0; background:#141927; z-index:2; gap:200px; flex-shrink:0; }
+.time-mark { font-size:11px; color:#4b5573; font-family:monospace; }
+.timeline-rows { padding:8px 0; }
+
+/* turnaround block */
+.ta-row { padding:8px 20px; display:flex; align-items:center; min-height:60px; border-bottom:1px solid #0f1322; }
+.ta-block { background:#1e2a4a; border:1px solid #2a3a5a; border-radius:8px; padding:10px 14px; position:relative; display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:border-color .15s; min-width:400px; }
+.ta-block:hover { border-color:#3b82f6; }
+.ta-block.active { border-color:#3b82f6; background:#1a2e50; }
+.ta-block-header { display:flex; align-items:center; justify-content:space-between; }
+.ta-title { font-size:12px; font-weight:700; color:#e2e8f0; }
+.ta-header-right { display:flex; align-items:center; gap:8px; }
+.ta-crew { display:flex; align-items:center; gap:4px; font-size:11px; color:#94a3b8; }
+.ta-close { width:18px; height:18px; border-radius:4px; background:#1a1f2e; border:1px solid #2a3148; display:flex; align-items:center; justify-content:center; font-size:11px; color:#6b7a99; cursor:pointer; }
+.ta-close:hover { color:#fff; }
+
+/* CAMERA BUTTON on turnaround block */
+.camera-btn {
+  display:flex; align-items:center; gap:4px;
+  background:#1a2e50; border:1px solid #2563eb;
+  border-radius:5px; padding:3px 7px;
+  font-size:10px; font-weight:600; color:#60a5fa;
+  cursor:pointer; transition:all .15s;
+  white-space:nowrap;
+}
+.camera-btn:hover { background:#2563eb; color:#fff; }
+.camera-btn .cam-dot { width:5px; height:5px; border-radius:50%; background:#f87171; animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.ta-milestones { display:flex; gap:6px; flex-wrap:wrap; }
+.milestone { font-size:10px; background:#141927; border:1px solid #2a3148; border-radius:4px; padding:2px 7px; color:#94a3b8; }
+.milestone.done { color:#4ade80; border-color:#166534; background:#1a2e1a; }
+.milestone.active-m { color:#60a5fa; border-color:#2563eb; background:#1e3a5f; }
+.milestone.late { color:#fb923c; border-color:#92400e; background:#3b2200; }
+
+/* second ta-row (offset) */
+.ta-row-2 { padding:8px 20px; padding-left:120px; }
+
+/* ── RIGHT PANEL ── */
+.right-panel { width:300px; background:#141927; border-left:1px solid #1e2540; display:flex; flex-direction:column; flex-shrink:0; transition:all .3s; overflow:hidden; }
+.right-panel.camera-mode { width:340px; }
+
+/* panel header */
+.rp-header { padding:14px 16px; border-bottom:1px solid #1e2540; display:flex; align-items:flex-start; justify-content:space-between; flex-shrink:0; }
+.rp-flight { display:flex; align-items:center; gap:8px; }
+.rp-icon { font-size:16px; }
+.rp-flight-name { font-size:16px; font-weight:700; }
+.rp-phase { background:#1a3a2a; color:#4ade80; border-radius:4px; font-size:10px; font-weight:600; padding:2px 7px; margin-top:2px; display:inline-block; }
+.rp-actions { display:flex; gap:6px; }
+.rp-action-btn { width:28px; height:28px; background:#1e2540; border:1px solid #2a3148; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; color:#6b7a99; }
+.rp-action-btn:hover { color:#fff; background:#2a3148; }
+.rp-action-btn.active { background:#1e3a5f; border-color:#2563eb; color:#60a5fa; }
+
+/* risk bar */
+.risk-bar { margin:10px 16px; background:#1e2540; border:1px solid #2a3148; border-radius:6px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; flex-shrink:0; }
+.risk-label { font-size:10px; color:#6b7a99; font-weight:600; letter-spacing:.5px; }
+.risk-value { font-size:12px; font-weight:700; color:#f87171; }
+
+/* panel tabs */
+.rp-tabs { display:flex; border-bottom:1px solid #1e2540; flex-shrink:0; }
+.rp-tab { flex:1; padding:9px 4px; text-align:center; font-size:11px; color:#6b7a99; cursor:pointer; border-bottom:2px solid transparent; transition:all .15s; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.rp-tab.active { color:#fff; border-bottom-color:#3b82f6; }
+.rp-tab svg { width:14px; height:14px; }
+.rp-tab-label { font-size:10px; }
+
+/* panel content */
+.rp-content { flex:1; overflow-y:auto; padding:12px; }
+.rp-content::-webkit-scrollbar { width:3px; }
+.rp-content::-webkit-scrollbar-thumb { background:#2a3148; }
+
+.task-item { display:flex; align-items:center; gap:10px; background:#1a1f2e; border:1px solid #2a3148; border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+.task-check { width:18px; height:18px; border-radius:4px; background:#2563eb; border:none; display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; }
+.task-check.unchecked { background:transparent; border:1.5px solid #2a3148; }
+.task-info { flex:1; }
+.task-name { font-size:12px; font-weight:600; color:#e2e8f0; }
+.task-sub { font-size:10px; color:#6b7a99; margin-top:1px; }
+.task-badge { font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; }
+.tb-priority { background:#1e3a5f; color:#60a5fa; }
+.tb-unassigned { background:#3b1515; color:#f87171; }
+
+/* ── CAMERA PANEL MODE ── */
+.cam-feed { background:#0a0e1a; flex-shrink:0; height:180px; position:relative; overflow:hidden; border-bottom:1px solid #1e2540; }
+.cam-feed-inner { width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; background:linear-gradient(135deg,#0d1220,#111827); }
+.cam-feed-inner::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px); background-size:28px 28px; }
+.cam-icon-big { font-size:26px; opacity:.25; position:relative; }
+.cam-feed-text { font-size:11px; color:#4b5573; position:relative; }
+.live-pill { position:absolute; top:8px; left:8px; background:#ef4444; color:#fff; font-size:9px; font-weight:700; letter-spacing:1px; padding:2px 7px; border-radius:4px; display:flex; align-items:center; gap:4px; }
+.live-pill-dot { width:5px; height:5px; background:#fff; border-radius:50%; animation:blink 1s infinite; }
+.cam-ts { position:absolute; bottom:6px; right:8px; font-size:9px; color:rgba(255,255,255,.35); font-family:monospace; }
+.cam-controls { position:absolute; bottom:6px; left:8px; display:flex; gap:5px; }
+.cam-ctrl { width:22px; height:22px; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.1); border-radius:4px; color:rgba(255,255,255,.5); font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.cam-ctrl:hover { color:#fff; background:rgba(255,255,255,.1); }
+
+/* stand status strip */
+.stand-strip { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:#1a1f2e; border-bottom:1px solid #1e2540; flex-shrink:0; }
+.ss-left .ss-label { font-size:9px; color:#4b5573; text-transform:uppercase; letter-spacing:.5px; }
+.ss-left .ss-val { font-size:11px; font-weight:600; color:#f87171; display:flex; align-items:center; gap:4px; margin-top:1px; }
+.ss-dot { width:6px; height:6px; border-radius:50%; background:#f87171; animation:blink 1.5s infinite; }
+.ss-right { text-align:right; }
+.ss-right .ss-label { font-size:9px; color:#4b5573; text-transform:uppercase; letter-spacing:.5px; }
+.ss-right .ss-val { font-size:11px; font-weight:600; color:#fff; margin-top:1px; }
+
+/* cam tabs */
+.cam-tabs { display:flex; border-bottom:1px solid #1e2540; flex-shrink:0; }
+.cam-tab { flex:1; padding:8px; text-align:center; font-size:11px; color:#6b7a99; cursor:pointer; border-bottom:2px solid transparent; transition:all .15s; }
+.cam-tab.active { color:#fff; border-bottom-color:#3b82f6; }
+
+/* event list */
+.event-list { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:6px; }
+.event-list::-webkit-scrollbar { width:3px; }
+.event-list::-webkit-scrollbar-thumb { background:#2a3148; }
+.ev-card { background:#1a1f2e; border:1px solid #2a3148; border-radius:7px; padding:8px 10px; display:flex; gap:8px; cursor:pointer; transition:border-color .15s; position:relative; }
+.ev-card:hover { border-color:#3b82f6; }
+.ev-thumb { width:54px; height:38px; background:#0d1220; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; border:1px solid #2a3148; position:relative; overflow:visible; }
+.ev-info { flex:1; min-width:0; }
+.ev-title { font-size:11px; font-weight:600; color:#e2e8f0; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ev-meta { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.ev-tag { font-size:9px; font-weight:700; padding:1px 5px; border-radius:3px; letter-spacing:.3px; }
+.tag-s { background:#3b1515; color:#f87171; }
+.tag-m { background:#1a2e40; color:#60a5fa; }
+.tag-c { background:#2d1f00; color:#fb923c; }
+.tag-i { background:#1e2540; color:#94a3b8; }
+.ev-time { font-size:9px; color:#4b5573; font-family:monospace; }
+
+/* hover preview */
+.ev-card:hover .hover-preview { display:flex; }
+.hover-preview { display:none; position:absolute; left:-96px; top:50%; transform:translateY(-50%); background:#0d1220; border:1px solid #3b82f6; border-radius:6px; padding:5px; flex-direction:column; gap:3px; width:88px; z-index:20; pointer-events:none; }
+.hp-img { width:78px; height:50px; background:#1a1f2e; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.hp-time { font-size:8px; color:#60a5fa; font-family:monospace; text-align:center; }
+
+/* flight selector pills */
+.flight-pills { display:flex; gap:5px; flex-wrap:wrap; padding:8px 10px; border-bottom:1px solid #1e2540; flex-shrink:0; }
+.fp { padding:3px 9px; border-radius:20px; font-size:10px; font-weight:600; cursor:pointer; border:1px solid transparent; }
+.fp-cur { background:#1e3a5f; color:#60a5fa; border-color:#2563eb; }
+.fp-past { background:#1e2540; color:#8892aa; border-color:#2a3148; }
+.fp-next { background:#1a2e1a; color:#4ade80; border-color:#166534; }
+
+/* section label */
+.sec-label { font-size:9px; font-weight:700; letter-spacing:1px; color:#4b5573; text-transform:uppercase; padding:6px 10px 2px; flex-shrink:0; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">M</div>
+    <div class="logo-text">MOONWARE</div>
+  </div>
+  <div class="nav-item">📊 Dashboard</div>
+  <div class="nav-item">👥 Live roster</div>
+  <div class="nav-item">🗺 Map</div>
+  <div class="nav-item">✈️ Flights</div>
+  <div class="nav-item">💬 Chat <span style="color:#3b82f6;margin-left:4px;font-size:8px;">●</span></div>
+  <div class="nav-item">🔄 Turnarounds</div>
+  <div class="nav-item">👤 Crew shifts</div>
+  <div class="nav-item active">📋 Stand Assignment</div>
+  <div class="nav-item">📦 Resources <span class="nav-expand">▾</span></div>
+  <div class="nav-item">⚙️ Configurations <span class="nav-expand">▾</span></div>
+  <div class="nav-item">📈 Performance <span class="nav-expand">▾</span></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="search">🔍 &nbsp;Search</div>
+    <div class="user-chip">
+      <div class="avatar">JV</div>
+      <div class="user-info">
+        <div class="user-name">Jack Vitale</div>
+        <div class="user-role">OCC Manager</div>
+      </div>
+      <span style="color:#6b7a99;font-size:11px;margin-left:4px;">▾</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="gantt-area">
+      <!-- Page header -->
+      <div class="page-header">
+        <div class="page-title">Flight control</div>
+        <div class="pause-btn">⏸ Pause</div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <div class="view-tabs">
+            <div class="view-tab active">All flights</div>
+            <div class="view-tab">In progress</div>
+            <div class="view-tab">Planned</div>
+          </div>
+          <div class="filter-btn">⚙ Filter</div>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <div class="status-label">STATUS</div>
+        <div class="status-section">
+          <div class="status-chip chip-critical"><span class="status-dot"></span>Critical</div>
+          <div class="status-chip chip-normal"><span class="status-dot"></span>Normal</div>
+          <div class="status-chip chip-ack"><span class="status-dot"></span>Acknowledged</div>
+        </div>
+        <div class="status-label" style="margin-left:24px;">CONFIRMATION</div>
+        <div class="status-section">
+          <div class="conf-chip">◌ Not confirmed</div>
+          <div class="conf-chip confirmed">◉ Confirmed</div>
+        </div>
+      </div>
+
+      <!-- Gantt wrapper -->
+      <div class="gantt-wrapper">
+        <!-- Flights column -->
+        <div class="flights-col">
+          <div class="flights-header">
+            <span>Flights</span>
+            <span style="font-size:14px;cursor:pointer;color:#4b5573;">⇅</span>
+          </div>
+          <div class="flights-list">
+            <div class="flight-row active">
+              <div class="fr-top">
+                <span class="fr-name">MW 247</span>
+                <div class="fr-badges"><span class="badge-err">▲2</span><span class="badge-warn">⚠1</span></div>
+              </div>
+              <div class="fr-caution">Caution: Missing registration</div>
+            </div>
+            <div class="flight-row">
+              <div class="fr-top"><span class="fr-name">MW 244 · MW 245</span></div>
+              <div class="fr-reg">JA870K</div>
+            </div>
+            <div class="flight-row">
+              <div class="fr-top">
+                <span class="fr-name">MW 246 · MW 247</span>
+                <div class="fr-badges"><span class="badge-warn">⚠2</span></div>
+              </div>
+              <div class="fr-reg">JA871L</div>
+            </div>
+            <div class="flight-row">
+              <div class="fr-top"><span class="fr-name">MW 248 · MW 249</span></div>
+              <div class="fr-reg">JA872M</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline-area">
+          <div class="timeline-header">
+            <span class="time-mark">01:00</span>
+            <span class="time-mark">02:00</span>
+          </div>
+
+          <div class="timeline-rows">
+            <!-- Active turnaround with CAMERA button -->
+            <div class="ta-row">
+              <div class="ta-block active" id="main-ta">
+                <div class="ta-block-header">
+                  <div class="ta-title">MW 242 · MW 243</div>
+                  <div class="ta-header-right">
+                    <!-- CAMERA BUTTON -->
+                    <div class="camera-btn" onclick="openCamera()" title="View live camera feed for this stand">
+                      <span class="cam-dot"></span>
+                      📷 Live
+                    </div>
+                    <div class="ta-crew">👥 4</div>
+                    <div class="ta-close">✕</div>
+                  </div>
+                </div>
+                <div class="ta-milestones">
+                  <span class="milestone done">✓ Blocks</span>
+                  <span class="milestone done">✓ Doors open</span>
+                  <span class="milestone active-m">→ Loading</span>
+                  <span class="milestone late">⚠ GPU late</span>
+                  <span class="milestone">Cleaning</span>
+                  <span class="milestone">Pushback</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ta-row" style="padding-left:40px;">
+              <div class="ta-block" style="min-width:300px;opacity:.7;">
+                <div class="ta-block-header">
+                  <div class="ta-title">MW 244 · MW 245</div>
+                  <div class="ta-header-right">
+                    <div class="camera-btn" onclick="openCamera()" style="opacity:.6;">📷 Live</div>
+                    <div class="ta-crew">👥 3</div>
+                  </div>
+                </div>
+                <div class="ta-milestones">
+                  <span class="milestone done">✓ Blocks</span>
+                  <span class="milestone active-m">→ Fueling</span>
+                  <span class="milestone">Cleaning</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ta-row" style="padding-left:110px;">
+              <div class="ta-block" style="min-width:280px;opacity:.6;">
+                <div class="ta-block-header">
+                  <div class="ta-title">MW 242 · MW 243</div>
+                  <div class="ta-header-right">
+                    <div class="camera-btn" onclick="openCamera()" style="opacity:.6;">📷 Live</div>
+                  </div>
+                </div>
+                <div class="ta-milestones">
+                  <span class="milestone">Arrival</span>
+                  <span class="milestone">Blocks</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ta-row" style="padding-left:180px;">
+              <div class="ta-block" style="min-width:250px;opacity:.5;">
+                <div class="ta-block-header">
+                  <div class="ta-title">MW 245 · MW 246</div>
+                </div>
+                <div class="ta-milestones">
+                  <span class="milestone">Planned</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: default tasks view -->
+    <div class="right-panel" id="right-panel">
+
+      <!-- DEFAULT PANEL -->
+      <div id="default-panel" style="display:flex;flex-direction:column;height:100%;">
+        <div class="rp-header">
+          <div>
+            <div class="rp-flight">
+              <span class="rp-icon">✈️</span>
+              <span class="rp-flight-name">MW 242</span>
+            </div>
+            <span class="rp-phase">Planning phase</span>
+          </div>
+          <div class="rp-actions">
+            <div class="rp-action-btn" onclick="openCamera()" title="Open camera feed" id="cam-toggle-btn">📷</div>
+            <div class="rp-action-btn">📋</div>
+            <div class="rp-action-btn">✕</div>
+          </div>
+        </div>
+
+        <div class="risk-bar">
+          <div>
+            <div class="risk-label">RISK OF DELAY</div>
+            <div class="risk-value">High ▾</div>
+          </div>
+          <span style="color:#4b5573;font-size:16px;">⚑</span>
+        </div>
+
+        <div class="rp-tabs">
+          <div class="rp-tab active">
+            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+            <span class="rp-tab-label">TASKS</span>
+          </div>
+          <div class="rp-tab">
+            <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6"/></svg>
+            <span class="rp-tab-label">CREW</span>
+          </div>
+          <div class="rp-tab">
+            <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="8" y1="5" x2="8" y2="9" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>
+            <span class="rp-tab-label">DETAILS</span>
+          </div>
+          <div class="rp-tab">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v9H9l-3 3v-3H2z"/></svg>
+            <span class="rp-tab-label">CHAT</span>
+          </div>
+        </div>
+
+        <div class="rp-content">
+          <div class="task-item">
+            <div class="task-check">✓</div>
+            <div class="task-info">
+              <div class="task-name">LM Inbound <span class="task-badge tb-priority">Priority</span></div>
+              <div class="task-sub"><span class="task-badge tb-unassigned">1 unassigned</span></div>
+            </div>
+          </div>
+          <div class="task-item">
+            <div class="task-check">✓</div>
+            <div class="task-info"><div class="task-name">GPU</div></div>
+          </div>
+          <div class="task-item">
+            <div class="task-check unchecked"></div>
+            <div class="task-info"><div class="task-name">Tow-out</div></div>
+          </div>
+          <div class="task-item">
+            <div class="task-check unchecked"></div>
+            <div class="task-info"><div class="task-name">Cleaning</div></div>
+          </div>
+          <div class="task-item">
+            <div class="task-check unchecked"></div>
+            <div class="task-info"><div class="task-name">Fueling</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAMERA PANEL (hidden by default) -->
+      <div id="camera-panel" style="display:none;flex-direction:column;height:100%;">
+        <!-- header -->
+        <div class="rp-header" style="padding:10px 12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="background:#1e2540;border:1px solid #2a3148;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:700;">STAND 41</div>
+              <div style="font-size:12px;color:#8892aa;">MW242 · MW243</div>
+            </div>
+          </div>
+          <div class="rp-actions">
+            <div class="rp-action-btn" onclick="closeCamera()" title="Back to tasks">📋</div>
+            <div class="rp-action-btn" onclick="closeCamera()">✕</div>
+          </div>
+        </div>
+
+        <!-- live feed -->
+        <div class="cam-feed">
+          <div class="cam-feed-inner">
+            <div class="cam-icon-big">📷</div>
+            <div class="cam-feed-text">CAM-041 · Stand 41</div>
+          </div>
+          <div class="live-pill"><div class="live-pill-dot"></div>LIVE</div>
+          <div class="cam-ts" id="cam-clock">13:42:08</div>
+          <div class="cam-controls">
+            <div class="cam-ctrl" title="Fullscreen">⛶</div>
+            <div class="cam-ctrl" title="Snapshot">◎</div>
+            <div class="cam-ctrl" title="Next camera">↻</div>
+          </div>
+        </div>
+
+        <!-- stand status -->
+        <div class="stand-strip">
+          <div class="ss-left">
+            <div class="ss-label">Stand status</div>
+            <div class="ss-val"><div class="ss-dot"></div>Occupied · MW242</div>
+          </div>
+          <div class="ss-right">
+            <div class="ss-label">Turnaround</div>
+            <div class="ss-val">47% complete</div>
+          </div>
+        </div>
+
+        <!-- tabs -->
+        <div class="cam-tabs">
+          <div class="cam-tab active" onclick="switchCamTab(this,'live')">Live Events</div>
+          <div class="cam-tab" onclick="switchCamTab(this,'audit')">Audit History</div>
+        </div>
+
+        <!-- live events -->
+        <div id="cam-live" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+          <div class="flight-pills">
+            <div class="fp fp-past">MW242 ↓ In</div>
+            <div class="fp fp-cur">MW242 ↑ Out</div>
+            <div class="fp fp-next">MW243 ↓ Next</div>
+          </div>
+          <div class="sec-label">Events — MW242 Outbound</div>
+          <div class="event-list">
+            <div class="ev-card">
+              <div class="ev-thumb">🛬
+                <div class="hover-preview"><div class="hp-img">🛬</div><div class="hp-time">11:35:02</div></div>
+              </div>
+              <div class="ev-info">
+                <div class="ev-title">Aircraft on blocks</div>
+                <div class="ev-meta"><span class="ev-tag tag-m">Milestone</span><span class="ev-time">11:35:02 · 5m late</span></div>
+              </div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">⚠️
+                <div class="hover-preview"><div class="hp-img">⚠️</div><div class="hp-time">11:37:14</div></div>
+              </div>
+              <div class="ev-info">
+                <div class="ev-title">Chocks not detected</div>
+                <div class="ev-meta"><span class="ev-tag tag-s">Safety</span><span class="ev-time">11:37:14</span></div>
+              </div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">🚪
+                <div class="hover-preview"><div class="hp-img">🚪</div><div class="hp-time">11:39:55</div></div>
+              </div>
+              <div class="ev-info">
+                <div class="ev-title">Door L1 opened</div>
+                <div class="ev-meta"><span class="ev-tag tag-m">Milestone</span><span class="ev-time">11:39:55</span></div>
+              </div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">⛽
+                <div class="hover-preview"><div class="hp-img">⛽</div><div class="hp-time">11:52:30</div></div>
+              </div>
+              <div class="ev-info">
+                <div class="ev-title">Fueling + boarding overlap</div>
+                <div class="ev-meta"><span class="ev-tag tag-c">Compliance</span><span class="ev-time">11:52:30</span></div>
+              </div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">✅
+                <div class="hover-preview"><div class="hp-img">✅</div><div class="hp-time">13:20:10</div></div>
+              </div>
+              <div class="ev-info">
+                <div class="ev-title">Stand clear · ready for MW243</div>
+                <div class="ev-meta"><span class="ev-tag tag-i">Info</span><span class="ev-time">13:20:10</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- audit history -->
+        <div id="cam-audit" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+          <div style="padding:8px 10px;border-bottom:1px solid #1e2540;flex-shrink:0;">
+            <input placeholder="Search by flight or event…" style="width:100%;background:#1a1f2e;border:1px solid #2a3148;border-radius:6px;padding:6px 10px;color:#fff;font-size:11px;outline:none;"/>
+          </div>
+          <div class="sec-label">All events · Stand 41</div>
+          <div class="event-list">
+            <div class="ev-card">
+              <div class="ev-thumb">⚠️</div>
+              <div class="ev-info"><div class="ev-title">Chocks not detected</div><div class="ev-meta"><span class="ev-tag tag-s">Safety</span><span class="ev-time">Today 11:37</span></div></div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">⛽</div>
+              <div class="ev-info"><div class="ev-title">Fueling + boarding overlap</div><div class="ev-meta"><span class="ev-tag tag-c">Compliance</span><span class="ev-time">Today 11:52</span></div></div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">🚌</div>
+              <div class="ev-info"><div class="ev-title">GSE left stand early</div><div class="ev-meta"><span class="ev-tag tag-c">Compliance</span><span class="ev-time">Yesterday 09:14</span></div></div>
+            </div>
+            <div class="ev-card">
+              <div class="ev-thumb">🛬</div>
+              <div class="ev-info"><div class="ev-title">Aircraft on blocks — MW206</div><div class="ev-meta"><span class="ev-tag tag-m">Milestone</span><span class="ev-time">Yesterday 08:50</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openCamera() {
+    document.getElementById('default-panel').style.display = 'none';
+    document.getElementById('camera-panel').style.display = 'flex';
+    document.getElementById('right-panel').classList.add('camera-mode');
+    document.getElementById('cam-toggle-btn').classList.add('active');
+  }
+  function closeCamera() {
+    document.getElementById('camera-panel').style.display = 'none';
+    document.getElementById('default-panel').style.display = 'flex';
+    document.getElementById('right-panel').classList.remove('camera-mode');
+    document.getElementById('cam-toggle-btn').classList.remove('active');
+  }
+  function switchCamTab(el, tab) {
+    document.querySelectorAll('.cam-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('cam-live').style.display = tab === 'live' ? 'flex' : 'none';
+    document.getElementById('cam-audit').style.display = tab === 'audit' ? 'flex' : 'none';
+  }
+
+  // live clock
+  function tick() {
+    const el = document.getElementById('cam-clock');
+    if (el) el.textContent = new Date().toLocaleTimeString('en-GB');
+  }
+  setInterval(tick, 1000); tick();
+</script>
+</body>
+</html>

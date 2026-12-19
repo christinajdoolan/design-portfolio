@@ -1,0 +1,76 @@
+{
+  "manifestVersion": 3,
+  "name": "HALO Web Typography",
+  "namespace": "HaloType",
+  "files": [
+    "components/Buttons/README.md",
+    "components/CardsAndPanels/README.md",
+    "components/DataTable/README.md",
+    "components/EmptyState/README.md",
+    "components/FormLabels/README.md",
+    "components/Hover/README.md",
+    "components/KpiTile/README.md",
+    "components/PageHeader/README.md",
+    "components/Pills/README.md",
+    "components/SidePanel/README.md",
+    "components/bundle.css",
+    "fonts/inter-latin-400-normal.woff2",
+    "fonts/inter-latin-500-normal.woff2",
+    "fonts/inter-latin-600-normal.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Buttons",
+      "group": "Forms",
+      "summary": "Buttons, tabs and text links."
+    },
+    {
+      "name": "CardsAndPanels",
+      "group": "Panels",
+      "summary": "A map card next to the turnaround details panel."
+    },
+    {
+      "name": "DataTable",
+      "group": "Data",
+      "summary": "Table header row, row identity, secondary line and values."
+    },
+    {
+      "name": "EmptyState",
+      "group": "Page",
+      "summary": "Empty-state headline and its explanation."
+    },
+    {
+      "name": "FormLabels",
+      "group": "Forms",
+      "summary": "Labels above and to the left of a field, with help and error text."
+    },
+    {
+      "name": "Hover",
+      "group": "Panels",
+      "summary": "A bordered hover and a simple one-line hover."
+    },
+    {
+      "name": "KpiTile",
+      "group": "Data",
+      "summary": "Dashboard stat with its label."
+    },
+    {
+      "name": "PageHeader",
+      "group": "Page",
+      "summary": "Page, region and card titles, each with the line under it."
+    },
+    {
+      "name": "Pills",
+      "group": "Data",
+      "summary": "Normal, small and nested pills."
+    },
+    {
+      "name": "SidePanel",
+      "group": "Panels",
+      "summary": "Two-column page side panel with group headers and items."
+    }
+  ],
+  "assetGroups": []
+}

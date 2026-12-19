@@ -1,0 +1,595 @@
+<!doctype html><html><head><meta name="claude:report-ref" content="1e250b84-d50f-8297-9a27-af467f8106f6"><meta http-equiv="Content-Security-Policy" content="form-action 'none'"><style>:root{color-scheme:light!important}</style></head><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Side Sheet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background: #1a2035;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .sheet {
+    width: 400px;
+    background: #1f2840;
+    border-radius: 16px;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.35);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .flight-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .flight-id h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .close-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #2d3748;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+  .close-btn:hover { background: #374151; color: #e2e8f0; }
+  .caution {
+    font-size: 11px;
+    font-weight: 600;
+    color: #f6a623;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    margin: 16px 20px 0;
+    display: flex;
+    gap: 4px;
+    background: #161f33;
+    border: 1px solid #3a4663;
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #7a8ba6;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: #c4cfe0; }
+  .tab.active {
+    background: #2d3a52;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+
+  /* ── Scrollable body ── */
+  .sheet-body {
+    padding: 8px 0 32px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: calc(100vh - 148px);
+  }
+  .sheet-body::-webkit-scrollbar { width: 4px; }
+  .sheet-body::-webkit-scrollbar-track { background: transparent; }
+  .sheet-body::-webkit-scrollbar-thumb { background: #3a4663; border-radius: 4px; }
+
+  /* ── Collapsible section ── */
+  .section {
+    border-top: 1px solid #2d3a52;
+  }
+  .section:last-child {
+    border-bottom: 1px solid #2d3a52;
+  }
+
+  .section-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    gap: 12px;
+    text-align: left;
+  }
+  .section-trigger:hover .section-label { color: #e2e8f0; }
+
+  .section-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #c4cfe0;
+    transition: color 0.15s;
+  }
+  .section-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #f6a623;
+    background: rgba(246,166,35,0.12);
+    border: 1px solid rgba(246,166,35,0.25);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .section-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .section-stat {
+    font-size: 11px;
+    color: #7a8ba6;
+    white-space: nowrap;
+  }
+  .section-stat.warn {
+    color: #f6a623;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .section-stat.warn::before { content: '⚠'; font-size: 10px; }
+
+  .chevron {
+    color: #7a8ba6;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+  .section.open .chevron {
+    transform: rotate(180deg);
+  }
+
+  /* ── Section body ── */
+  .section-body {
+    display: none;
+    padding: 4px 20px 20px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .section.open .section-body {
+    display: flex;
+  }
+
+  /* ── Editable fields ── */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7a8ba6;
+  }
+  .field input, .field select {
+    background: #161f33;
+    border: 1px solid #3a4663;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: #e2e8f0;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus { border-color: #5b7ccc; }
+  .field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8ba6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* ── Read-only fields — no box ── */
+  .ro-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ro-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7a8ba6;
+  }
+  .ro-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: #c4cfe0;
+  }
+
+  .ro-divider {
+    height: 1px;
+    background: #2d3a52;
+    border: none;
+  }
+
+  /* ── Flight route ── */
+  .flight-route {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .route-endpoints {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .route-airport {
+    font-size: 14px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .route-status {
+    font-size: 11px;
+    font-weight: 600;
+    color: #c4cfe0;
+    background: #2d3a52;
+    border: 1px solid #3a4663;
+    border-radius: 20px;
+    padding: 4px 10px;
+  }
+  .route-track {
+    position: relative;
+    height: 3px;
+    background: #2d3a52;
+    border-radius: 4px;
+  }
+  .route-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 60%;
+    background: linear-gradient(90deg, #5b7ccc, #7ca3e8);
+    border-radius: 4px;
+  }
+  .route-plane {
+    position: absolute;
+    top: 50%;
+    left: 60%;
+    transform: translate(-50%, -50%);
+    width: 22px; height: 22px;
+    background: #1f2840;
+    border: 1px solid #5b7ccc;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #7ca3e8;
+    font-size: 11px;
+  }
+
+  /* ── Buttons ── */
+  .btn-tertiary {
+    width: 100%;
+    padding: 11px;
+    background: #2d3a52;
+    border: 1px solid #3a4663;
+    border-radius: 8px;
+    color: #c4cfe0;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn-tertiary:hover { background: #374357; color: #e2e8f0; }
+
+  /* ── Delay entries ── */
+  .delay-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .delay-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2d3a52;
+  }
+  .delay-entry:last-child { border-bottom: none; padding-bottom: 0; }
+  .delay-entry-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .delay-remove {
+    width: 30px; height: 38px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid #3a4663;
+    color: #7a8ba6;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .delay-remove:hover { background: rgba(248,113,113,0.08); border-color: #8b3030; color: #f87171; }
+
+  .add-delay-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 9px;
+    background: transparent;
+    border: 1px dashed #3a4663;
+    border-radius: 8px;
+    color: #7a8ba6;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .add-delay-btn:hover { border-color: #5b7ccc; color: #7ca3e8; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="flight-id">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19 4c-0.5 0-1 .2-1.5.5L14 8 5.8 6.2c-.5-.1-1 .1-1.3.5l-.1.1c-.4.4-.3 1 .2 1.3L9 10l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 2.3 3.3c.3.5.9.6 1.3.2l.1-.1c.4-.3.6-.8.5-1.3z"/></svg>
+        <h1>MW 242</h1>
+      </div>
+      <button class="close-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <span class="caution">Caution: Missing registration</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab">Tasks</button>
+    <button class="tab">Crew</button>
+    <button class="tab active">Details</button>
+    <button class="tab">Chat</button>
+  </div>
+
+  <!-- Body -->
+  <div class="sheet-body">
+
+    <!-- ① Flight Details (editable) -->
+    <div class="section" id="s1">
+      <button class="section-trigger" onclick="toggle('s1')">
+        <div class="section-left">
+          <span class="section-label">Flight details</span>
+          <span class="section-badge">Missing registration</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="section-body">
+        <div class="field">
+          <label>Registration</label>
+          <input type="text" placeholder="—">
+        </div>
+        <div class="field">
+          <label>Inbound flight type</label>
+          <select>
+            <option selected>Standard flight (default)</option>
+            <option>Technical stop</option>
+            <option>Ferry flight</option>
+            <option>Charter</option>
+          </select>
+        </div>
+        <button class="btn-tertiary">Edit Information</button>
+      </div>
+    </div>
+
+    <!-- ② Flight Info (read-only) -->
+    <div class="section" id="s2">
+      <button class="section-trigger" onclick="toggle('s2')">
+        <div class="section-left">
+          <span class="section-label">Flight info</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="ro-field">
+            <span class="ro-label">ETD</span>
+            <span class="ro-value">13:00</span>
+          </div>
+          <div class="ro-field">
+            <span class="ro-label">Date</span>
+            <span class="ro-value">19 JUL, 2026</span>
+          </div>
+        </div>
+        <hr class="ro-divider">
+        <div class="field-row">
+          <div class="ro-field">
+            <span class="ro-label">ETA</span>
+            <span class="ro-value">14:50</span>
+          </div>
+          <div class="ro-field">
+            <span class="ro-label">Date</span>
+            <span class="ro-value">19 JUL, 2026</span>
+          </div>
+        </div>
+        <hr class="ro-divider">
+        <div class="flight-route">
+          <div class="route-endpoints">
+            <span class="route-airport">LHR</span>
+            <span class="route-status">Arriving in 3h 45m</span>
+            <span class="route-airport">JFK</span>
+          </div>
+          <div class="route-track">
+            <div class="route-fill"></div>
+            <div class="route-plane">✈</div>
+          </div>
+        </div>
+        <hr class="ro-divider">
+        <div class="ro-field">
+          <span class="ro-label">Lead</span>
+          <span class="ro-value">James Wilson</span>
+        </div>
+        <hr class="ro-divider">
+        <div class="field-row">
+          <div class="ro-field">
+            <span class="ro-label">Stand</span>
+            <span class="ro-value">505</span>
+          </div>
+          <div class="ro-field">
+            <span class="ro-label">Aircraft type</span>
+            <span class="ro-value">B777</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ Delay Codes -->
+    <div class="section" id="s3">
+      <button class="section-trigger" onclick="toggle('s3')">
+        <div class="section-left">
+          <span class="section-label">Delay codes</span>
+        </div>
+        <div class="section-meta">
+          <span class="section-stat">Flight delay: 30m</span>
+          <span class="section-stat warn">Allocated: 55m</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="section-body">
+        <div class="delay-entries" id="delayEntries">
+          <div class="delay-entry">
+            <div class="delay-entry-top">
+              <div class="field">
+                <label>Delay code</label>
+                <input type="text" value="32A">
+              </div>
+              <div class="field">
+                <label>Minutes</label>
+                <input type="number" value="4">
+              </div>
+              <button class="delay-remove" onclick="removeEntry(this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="field">
+              <label>Notes</label>
+              <input type="text" value="13:00" placeholder="Add a note…">
+            </div>
+          </div>
+          <div class="delay-entry">
+            <div class="delay-entry-top">
+              <div class="field">
+                <label>Delay code</label>
+                <input type="text" value="32A">
+              </div>
+              <div class="field">
+                <label>Minutes</label>
+                <input type="number" value="4">
+              </div>
+              <button class="delay-remove" onclick="removeEntry(this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="field">
+              <label>Notes</label>
+              <input type="text" value="13:00" placeholder="Add a note…">
+            </div>
+          </div>
+        </div>
+        <button class="add-delay-btn" onclick="addEntry()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add delay code
+        </button>
+        <button class="btn-tertiary">Save</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function toggle(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function removeEntry(btn) {
+    btn.closest('.delay-entry').remove();
+  }
+
+  function addEntry() {
+    const el = document.createElement('div');
+    el.className = 'delay-entry';
+    el.innerHTML = `
+      <div class="delay-entry-top">
+        <div class="field">
+          <label>Delay code</label>
+          <input type="text" placeholder="e.g. 32A">
+        </div>
+        <div class="field">
+          <label>Minutes</label>
+          <input type="number" placeholder="0" min="0">
+        </div>
+        <button class="delay-remove" onclick="removeEntry(this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <input type="text" placeholder="Add a note…">
+      </div>`;
+    document.getElementById('delayEntries').appendChild(el);
+    el.querySelector('input').focus();
+  }
+</script>
+</body>
+</html>

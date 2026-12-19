@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Toggle – 4 Alternate Approaches</title>
+<style>html,body{margin:0;background:#0F172A;font-family:Inter,system-ui,sans-serif}</style>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+</head><body><div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const flights = {
+  inbound: {
+    label: "Inbound", flight: "MW 242", route: "LHR → AMS",
+    status: "Planned", statusColor: "#0D7377", risk: "Medium", riskColor: "#F59E0B",
+    tasks: [
+      { label: "LM Inbound", tag: "Priority", alert: "1 unassigned", done: true },
+      { label: "GPU", done: true },
+      { label: "Tow-out", done: false },
+    ],
+  },
+  outbound: {
+    label: "Outbound", flight: "MW 391", route: "AMS → JFK",
+    status: "On Time", statusColor: "#15803D", risk: "Low", riskColor: "#22C55E",
+    tasks: [
+      { label: "Fueling", tag: "Priority", done: false },
+      { label: "Catering Load", done: false },
+      { label: "Boarding", done: false },
+    ],
+  },
+};
+
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <rect width="16" height="16" rx="3" fill="#2563EB"/>
+    <path d="M4 8l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const EmptyCheck = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <rect x="0.5" y="0.5" width="15" height="15" rx="2.5" stroke="#4B5563"/>
+  </svg>
+);
+const CloseIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path d="M3 3l8 8M11 3l-8 8" stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+const PlaneIcon = ({ up }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ transform: up ? "none" : "scaleY(-1)" }}>
+    <path d="M21 16H3l3-7 3 2 3-5 3 3 3-1-1 8z" stroke="white" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
+    <path d="M3 19h18" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+const ChevronRight = ({ color = "#6B7280" }) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path d="M5 3l4 4-4 4" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const SwapIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path d="M2 4h10M10 2l2 2-2 2M12 10H2M4 8l-2 2 2 2" stroke="#60A5FA" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const TaskList = ({ f }) => (
+  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    {f.tasks.map((task, i) => (
+      <div key={i} style={{ background: "#253347", borderRadius: 10, padding: "12px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+        {task.done ? <CheckIcon /> : <EmptyCheck />}
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ fontWeight: 600, fontSize: 13 }}>{task.label}</span>
+            {task.tag && <span style={{ background: "#2D3F52", color: "#9CA3AF", fontSize: 10, padding: "1px 6px", borderRadius: 4 }}>{task.tag}</span>}
+          </div>
+          {task.alert && <span style={{ background: "#7F1D1D", color: "#FCA5A5", fontSize: 10, padding: "1px 6px", borderRadius: 4, marginTop: 3, display: "inline-block" }}>{task.alert}</span>}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const Tabs = ({ tab, setTab, f }) => (
+  <div style={{ display: "flex", gap: 20, borderBottom: "1px solid #253347", marginBottom: 14 }}>
+    {["TASKS", "CREW", "DETAILS", "CHAT"].map(t => (
+      <button key={t} onClick={() => setTab(t)} style={{
+        background: "none", border: "none", cursor: "pointer",
+        color: tab === t ? "white" : "#6B7280", fontSize: 11, fontWeight: 700,
+        paddingBottom: 8, paddingTop: 2,
+        borderBottom: tab === t ? "2px solid white" : "2px solid transparent",
+      }}>
+        {t}{t === "TASKS" && <span style={{ marginLeft: 4, background: "#EF4444", color: "white", fontSize: 9, padding: "1px 4px", borderRadius: 8 }}>{f.tasks.filter(x => !x.done).length}</span>}
+      </button>
+    ))}
+  </div>
+);
+
+const Label = ({ text }) => (
+  <div style={{ fontSize: 10, fontWeight: 700, color: "#6B7280", letterSpacing: 1, marginBottom: 12, textTransform: "uppercase" }}>{text}</div>
+);
+
+// ─── APPROACH 1: Breadcrumb / Flight context strip ───────────────────────────
+function Approach1() {
+  const [active, setActive] = useState("inbound");
+  const [tab, setTab] = useState("TASKS");
+  const f = flights[active];
+  const other = active === "inbound" ? "outbound" : "inbound";
+  const fo = flights[other];
+
+  return (
+    <div style={{ background: "#1E2A3A", borderRadius: 16, overflow: "hidden", width: "100%" }}>
+      {/* Turnaround strip */}
+      <div style={{ background: "#111C28", borderBottom: "1px solid #1E2A3A", padding: "8px 16px", display: "flex", alignItems: "center", gap: 6 }}>
+        <div onClick={() => active === "outbound" && setActive("inbound")} style={{ display: "flex", alignItems: "center", gap: 5, cursor: active === "inbound" ? "default" : "pointer", opacity: active === "inbound" ? 1 : 0.5 }}>
+          <PlaneIcon up={false} />
+          <span style={{ fontSize: 11, fontWeight: 700, color: active === "inbound" ? "white" : "#6B7280" }}>MW 242</span>
+          <span style={{ fontSize: 10, color: "#4B5563" }}>LHR→AMS</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#1D4ED8", background: "#1e3a5f", borderRadius: 4, padding: "2px 6px", fontSize: 9, fontWeight: 700 }}>
+          <SwapIcon /><span style={{color:"#60A5FA"}}>TURN</span>
+        </div>
+        <div onClick={() => active === "inbound" && setActive("outbound")} style={{ display: "flex", alignItems: "center", gap: 5, cursor: active === "outbound" ? "default" : "pointer", opacity: active === "outbound" ? 1 : 0.5 }}>
+          <PlaneIcon up={true} />
+          <span style={{ fontSize: 11, fontWeight: 700, color: active === "outbound" ? "white" : "#6B7280" }}>MW 391</span>
+          <span style={{ fontSize: 10, color: "#4B5563" }}>AMS→JFK</span>
+        </div>
+        {/* active indicator pill */}
+        <div style={{ marginLeft: "auto", background: "#253347", borderRadius: 10, width: 32, height: 4, position: "relative" }}>
+          <div style={{ position: "absolute", top: 0, left: active === "inbound" ? 0 : 16, width: 16, height: 4, background: "#60A5FA", borderRadius: 10, transition: "left 0.2s" }} />
+        </div>
+      </div>
+      {/* Main panel */}
+      <div style={{ padding: "16px 16px 20px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <PlaneIcon up={active === "outbound"} />
+              <span style={{ fontSize: 20, fontWeight: 700 }}>{f.flight}</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
+              <span style={{ background: f.statusColor, color: "white", fontSize: 10, fontWeight: 600, padding: "2px 7px", borderRadius: 4 }}>{f.status}</span>
+              <span style={{ color: "#6B7280", fontSize: 11 }}>{f.route}</span>
+            </div>
+          </div>
+          <button style={{ background: "#2D3F52", border: "none", borderRadius: 8, padding: 6, cursor: "pointer" }}><CloseIcon /></button>
+        </div>
+        <div style={{ background: "#151F2C", borderRadius: 8, padding: "8px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#9CA3AF", marginBottom: 14 }}>
+          RISK: <span style={{ color: f.riskColor, fontWeight: 700 }}>{f.risk}</span>
+        </div>
+        <Tabs tab={tab} setTab={setTab} f={f} />
+        <TaskList f={f} />
+      </div>
+    </div>
+  );
+}
+
+// ─── APPROACH 2: Top banner switcher (full-width swap bar) ───────────────────
+function Approach2() {
+  const [active, setActive] = useState("inbound");
+  const [tab, setTab] = useState("TASKS");
+  const f = flights[active];
+
+  return (
+    <div style={{ background: "#1E2A3A", borderRadius: 16, overflow: "hidden", width: "100%" }}>
+      {/* Swap banner */}
+      <div style={{ display: "flex" }}>
+        {["inbound", "outbound"].map(key => {
+          const fl = flights[key];
+          const isActive = active === key;
+          return (
+            <button key={key} onClick={() => setActive(key)} style={{
+              flex: 1, border: "none", cursor: "pointer",
+              background: isActive ? "#1E2A3A" : "#111C28",
+              padding: "12px 14px", textAlign: "left",
+              borderBottom: isActive ? "2px solid #60A5FA" : "2px solid transparent",
+              transition: "background 0.2s",
+              position: "relative"
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
+                <PlaneIcon up={key === "outbound"} />
+                <span style={{ fontSize: 15, fontWeight: 700, color: isActive ? "white" : "#4B5563" }}>{fl.flight}</span>
+                {key === "outbound" && <span style={{ fontSize: 9, background: "#1D4ED8", color: "white", padding: "1px 5px", borderRadius: 3, fontWeight: 700 }}>TURN</span>}
+              </div>
+              <div style={{ fontSize: 10, color: isActive ? "#60A5FA" : "#374151" }}>{fl.label} · {fl.route}</div>
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ padding: "16px 16px 20px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <span style={{ background: f.statusColor, color: "white", fontSize: 10, fontWeight: 600, padding: "2px 7px", borderRadius: 4 }}>{f.status}</span>
+          <button style={{ background: "#2D3F52", border: "none", borderRadius: 8, padding: 6, cursor: "pointer" }}><CloseIcon /></button>
+        </div>
+        <div style={{ background: "#151F2C", borderRadius: 8, padding: "8px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#9CA3AF", marginBottom: 14 }}>
+          RISK: <span style={{ color: f.riskColor, fontWeight: 700 }}>{f.risk}</span>
+        </div>
+        <Tabs tab={tab} setTab={setTab} f={f} />
+        <TaskList f={f} />
+      </div>
+    </div>
+  );
+}
+
+// ─── APPROACH 3: Inline "viewing X · switch to Y" contextual link ────────────
+function Approach3() {
+  const [active, setActive] = useState("inbound");
+  const [tab, setTab] = useState("TASKS");
+  const f = flights[active];
+  const otherKey = active === "inbound" ? "outbound" : "inbound";
+  const fo = flights[otherKey];
+
+  return (
+    <div style={{ background: "#1E2A3A", borderRadius: 16, overflow: "hidden", width: "100%" }}>
+      <div style={{ padding: "16px 16px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <PlaneIcon up={active === "outbound"} />
+            <span style={{ fontSize: 20, fontWeight: 700 }}>{f.flight}</span>
+            <span style={{ background: f.statusColor, color: "white", fontSize: 10, fontWeight: 600, padding: "2px 7px", borderRadius: 4 }}>{f.status}</span>
+          </div>
+          <button style={{ background: "#2D3F52", border: "none", borderRadius: 8, padding: 6, cursor: "pointer" }}><CloseIcon /></button>
+        </div>
+        <span style={{ color: "#6B7280", fontSize: 11 }}>{f.route}</span>
+
+        {/* Turnaround context link */}
+        <div style={{ marginTop: 10, marginBottom: 14, display: "flex", alignItems: "center", gap: 6, background: "#151F2C", borderRadius: 8, padding: "8px 12px" }}>
+          <span style={{ fontSize: 10, color: "#4B5563", fontWeight: 600 }}>TURNAROUND</span>
+          <ChevronRight color="#374151" />
+          <button onClick={() => setActive(otherKey)} style={{
+            background: "none", border: "none", cursor: "pointer",
+            display: "flex", alignItems: "center", gap: 5, padding: 0
+          }}>
+            <PlaneIcon up={otherKey === "outbound"} />
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#60A5FA" }}>{fo.flight}</span>
+            <span style={{ fontSize: 10, color: "#4B5563" }}>{fo.route}</span>
+            <span style={{ marginLeft: 2, fontSize: 10, color: "#60A5FA", textDecoration: "underline" }}>Switch →</span>
+          </button>
+        </div>
+
+        <div style={{ background: "#151F2C", borderRadius: 8, padding: "8px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#9CA3AF", marginBottom: 14 }}>
+          RISK: <span style={{ color: f.riskColor, fontWeight: 700 }}>{f.risk}</span>
+        </div>
+        <Tabs tab={tab} setTab={setTab} f={f} />
+      </div>
+      <div style={{ padding: "0 16px 20px" }}>
+        <TaskList f={f} />
+      </div>
+    </div>
+  );
+}
+
+// ─── APPROACH 4: Side-by-side mini cards (expandable) ───────────────────────
+function Approach4() {
+  const [active, setActive] = useState("inbound");
+  const [tab, setTab] = useState("TASKS");
+  const f = flights[active];
+
+  return (
+    <div style={{ background: "#1E2A3A", borderRadius: 16, overflow: "hidden", width: "100%" }}>
+      <div style={{ padding: "16px 16px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "#6B7280", letterSpacing: 1 }}>TURNAROUND PAIR</span>
+          <button style={{ background: "#2D3F52", border: "none", borderRadius: 8, padding: 6, cursor: "pointer" }}><CloseIcon /></button>
+        </div>
+
+        {/* Mini card pair */}
+        <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+          {["inbound", "outbound"].map(key => {
+            const fl = flights[key];
+            const isActive = active === key;
+            return (
+              <button key={key} onClick={() => setActive(key)} style={{
+                flex: 1, border: isActive ? "1.5px solid #3B82F6" : "1.5px solid #253347",
+                borderRadius: 10, padding: "10px 12px", cursor: "pointer",
+                background: isActive ? "#253347" : "#151F2C",
+                textAlign: "left", transition: "all 0.2s"
+              }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 4 }}>
+                  <PlaneIcon up={key === "outbound"} />
+                  <span style={{ fontSize: 14, fontWeight: 700, color: isActive ? "white" : "#4B5563" }}>{fl.flight}</span>
+                </div>
+                <div style={{ fontSize: 10, color: isActive ? "#60A5FA" : "#374151", marginBottom: 6 }}>{fl.route}</div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ background: fl.statusColor, color: "white", fontSize: 9, fontWeight: 600, padding: "1px 5px", borderRadius: 3 }}>{fl.status}</span>
+                  <span style={{ fontSize: 9, color: fl.riskColor, fontWeight: 600 }}>{fl.risk} risk</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ background: "#151F2C", borderRadius: 8, padding: "8px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#9CA3AF", marginBottom: 14 }}>
+          RISK: <span style={{ color: f.riskColor, fontWeight: 700 }}>{f.risk}</span>
+        </div>
+        <Tabs tab={tab} setTab={setTab} f={f} />
+      </div>
+      <div style={{ padding: "0 16px 20px" }}>
+        <TaskList f={f} />
+      </div>
+    </div>
+  );
+}
+
+const approaches = [
+  { id: "1", label: "A  Breadcrumb Strip", desc: "Persistent turnaround context bar above the panel — click either flight to switch. Low footprint, always visible.", Component: Approach1 },
+  { id: "2", label: "B  Tab Banner", desc: "Full-width split header tabs — each half IS the flight. Very scannable, clear active state.", Component: Approach2 },
+  { id: "3", label: "C  Contextual Link", desc: "\"Switch →\" inline link inside a turnaround row. Minimal UI, reveals the connection without dominating.", Component: Approach3 },
+  { id: "4", label: "D  Mini Card Pair", desc: "Two compact summary cards side-by-side. Click to expand. Richest at-a-glance comparison.", Component: Approach4 },
+];
+
+function App() {
+  const [selected, setSelected] = useState("1");
+  const active = approaches.find(a => a.id === selected);
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0B1220", fontFamily: "system-ui, sans-serif", color: "white", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 16px" }}>
+      <div style={{ width: "100%", maxWidth: 480 }}>
+        <div style={{ marginBottom: 20, textAlign: "center" }}>
+          <div style={{ fontSize: 13, color: "#6B7280", marginBottom: 12 }}>Select an approach to preview</div>
+          <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+            {approaches.map(a => (
+              <button key={a.id} onClick={() => setSelected(a.id)} style={{
+                border: selected === a.id ? "1.5px solid #3B82F6" : "1.5px solid #253347",
+                borderRadius: 8, padding: "6px 14px", cursor: "pointer",
+                background: selected === a.id ? "#1D3A5F" : "#151F2C",
+                color: selected === a.id ? "#93C5FD" : "#6B7280",
+                fontSize: 12, fontWeight: 700, transition: "all 0.15s"
+              }}>{a.label.split("  ")[0]}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* Label + desc */}
+        <div style={{ marginBottom: 16, padding: "12px 16px", background: "#151F2C", borderRadius: 10, borderLeft: "3px solid #3B82F6" }}>
+          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{active.label}</div>
+          <div style={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.5 }}>{active.desc}</div>
+        </div>
+
+        <active.Component />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script></body></html>

@@ -1,0 +1,218 @@
+---
+// Home page. Plain HTML with the motion in public/assets/core.js and f.js.
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Christina Doolan — Product Designer</title>
+  <meta name="description" content="Christina Doolan is a product designer and design engineer. She starts by understanding the problem, then designs and builds the answer." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/f.css" />
+  <script is:inline>
+    // The old site kept the résumé and work list at index.html#resume and
+    // #portfolio; send those links to their own pages
+    (function () {
+      var go = { "#resume": "resume.html", "#portfolio": "work.html" }[location.hash];
+      if (go) location.replace(go);
+    })();
+  </script>
+  <script is:inline>
+    // Hold the hero back until the font and motion scripts are ready, so it
+    // never flashes, swaps font mid-animation or jumps. Gives up after 2.5s.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("f-wait");
+      setTimeout(function () { if (window.fStart) window.fStart(); else document.documentElement.classList.remove("f-wait"); }, 2500);
+    }
+  </script>
+</head>
+<body>
+  <div class="cursor" aria-hidden="true" data-custom-motion>
+    <div class="cursor-dot cursor-dot--3"></div>
+    <div class="cursor-dot cursor-dot--2"></div>
+    <div class="cursor-dot cursor-dot--1"><span class="cursor-label">Open</span></div>
+  </div>
+
+  <header class="nav">
+    <a class="pill pill--brand" href="#top" aria-label="Christina Doolan, back to top">
+      <span class="monogram"><img src="images/mark.svg" alt="" /></span><span class="pill-text">Christina Doolan</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="pill" href="#work">Work</a>
+      <a class="pill" href="#archive">Gallery</a>
+      <a class="pill pill--solid" href="resume.html">Resume</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- A single line runs behind the page, drifts away from the cursor
+         and ends at "Say hello." -->
+    <svg class="trail" aria-hidden="true"><path class="trail-path" /></svg>
+    <div class="trail-tip" aria-hidden="true"><span class="trail-dot"></span></div>
+
+    <!-- ─── Hero ─── -->
+    <section class="hero rules">
+      <div class="layer">
+        <p class="eyebrow hero-eyebrow">Product Designer &amp; Design Engineer</p>
+        <h1 class="hero-name" aria-label="Christina Doolan">
+          <span class="line" aria-hidden="true"><span>Christ<span class="tittle-i">i</span>na</span></span>
+          <span class="line" aria-hidden="true"><span>Doolan</span></span>
+        </h1>
+        <div class="hero-foot">
+          <span class="hero-rule" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── About ─── -->
+    <section class="about" id="about">
+      <div class="about-fill" aria-hidden="true"></div>
+      <div class="about-photo layer" data-media><img src="images/Christina_bio_pic.png" alt="Portrait of Christina Doolan" loading="lazy" /></div>
+      <div class="about-body layer">
+        <h2 class="section-title" data-reveal>Hi, I'm Christina.</h2>
+        <p data-fade>I’m a product designer who starts by asking why: what we’re solving, for whom, and what their day really looks like. Then I explore wide, using AI to try many directions, design every state in Figma, and see it through to code, either as clear instructions for engineers or by building it myself.</p>
+        <p data-fade>Outside work, I paint, travel and say yes to adventures!</p>
+        <dl class="facts" data-fade>
+          <div><dt>Education</dt><dd>USC, BA Cognitive Science<br />Summa Cum Laude · GPA 3.97</dd></div>
+          <div><dt>Focus</dt><dd>UX and interaction design<br />Design systems · Building in code</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ─── Work: each image opens from an arch to the full screen ─── -->
+    <section class="work rules" id="work">
+      <div class="work-intro layer">
+        <h2 class="section-title" data-reveal>Selected work</h2>
+      </div>
+
+      <article class="expand" style="--tint:#D3D8CE" data-cursor="view" data-href="operations-control-center.html">
+        <div class="expand-media"><img src="images/thumbnail-operations.png" alt="Flight control on a laptop, with the side panel open" /></div>
+        <div class="expand-copy">
+          <p class="expand-kicker">Moonware · 2026–Present</p>
+          <h3 class="expand-title" data-chars>Operations Control Center</h3>
+          <p class="expand-line">Giving controllers flexible views of flights and crew to catch issues early and understand assignment changes.</p>
+          <div class="expand-foot">
+            <a class="pill pill--solid" href="operations-control-center.html">Read the case study</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="expand" style="--tint:#C3CDC8" data-cursor="view" data-href="cross-platform-design-system.html">
+        <div class="expand-media"><img src="images/thumbnail-design-system.png" alt="The design system shown on a laptop and phone" /></div>
+        <div class="expand-copy">
+          <p class="expand-kicker">Moonware · 2025–26</p>
+          <h3 class="expand-title" data-chars>Cross-Platform Design System</h3>
+          <p class="expand-line">One system for iOS, Android and web, built in Figma, taught to AI and shipped in code.</p>
+          <div class="expand-foot">
+            <a class="pill pill--solid" href="cross-platform-design-system.html">Read the case study</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="expand" style="--tint:#CCD3CB" data-cursor="view" data-href="japan-airlines-field-app.html">
+        <div class="expand-media"><img src="images/thumbnail-ipad.png" alt="The Japan Airlines field app running on an iPad mini" /></div>
+        <div class="expand-copy">
+          <p class="expand-kicker">Moonware · Japan Airlines · 2025–26</p>
+          <h3 class="expand-title" data-chars>Japan Airlines Field App</h3>
+          <p class="expand-line">From phone to iPad. Designed for the ramp, not the desk.</p>
+          <div class="expand-foot">
+            <ul class="expand-stats"><li><b><span data-count="10">10</span></b> months in the field</li><li><b><span data-count="2">2</span></b> proofs of concept with JAL</li><li><b><span data-count="3">3</span></b> airports</li></ul>
+            <a class="pill pill--solid" href="japan-airlines-field-app.html">Read the case study</a>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ─── Process: a circle bursts open, then organic shapes drift by ─── -->
+    <section class="process" id="process" data-seed>
+      <div class="process-fill"></div>
+      <div class="process-inner">
+        <div class="process-head">
+          <p class="eyebrow">My process</p>
+          <h2 class="section-title">I ask why first. Then I design for every case and see it through to code.</h2>
+        </div>
+        <ol class="process-track">
+          <li class="step">
+            <h3>Understand</h3>
+            <p>What are we solving, for whom, and what’s their day really like?</p>
+          </li>
+          <li class="step">
+            <h3>Explore</h3>
+            <p>See what’s out there, then use AI to try many directions and keep the best.</p>
+          </li>
+          <li class="step">
+            <h3>Design</h3>
+            <p>Every state and scenario in Figma, so nothing is left to guess.</p>
+          </li>
+          <li class="step">
+            <h3>Ship</h3>
+            <p>Clear instructions for engineers, or I build it with Claude. Then review, then ship.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ─── Gallery ─── -->
+    <section class="archive rules" id="archive">
+      <div class="section-head layer">
+        <h2 class="section-title" data-reveal>Screens from the work.</h2>
+      </div>
+      <div class="archive-grid layer">
+        <div class="archive-col" data-speed="-40">
+          <button class="shot" data-full="images/Dashboard-Managers.png"><img src="images/Dashboard-Managers.png" alt="Operations manager dashboard" loading="lazy" /></button>
+          <button class="shot" data-full="images/Events-(mobile).png"><img src="images/Events-(mobile).png" alt="Turnaround event on mobile" loading="lazy" /></button>
+          <button class="shot" data-full="images/OTP-withevents.png"><img src="images/OTP-withevents.png" alt="On-time performance with events" loading="lazy" /></button>
+          <button class="shot" data-full="images/gallery/flight-control.jpg"><img src="images/gallery/flight-control.jpg" alt="Flight control" loading="lazy" /></button>
+        </div>
+        <div class="archive-col" data-speed="30">
+          <button class="shot" data-full="images/Map.png"><img src="images/Map.png" alt="Airport map on tablet" loading="lazy" /></button>
+          <button class="shot" data-full="images/LiveRoster.png"><img src="images/LiveRoster.png" alt="Live crew roster" loading="lazy" /></button>
+          <button class="shot" data-full="images/chat-(flight).png"><img src="images/chat-(flight).png" alt="Flight chat on mobile" loading="lazy" /></button>
+        </div>
+        <div class="archive-col" data-speed="-20">
+          <button class="shot" data-full="images/flights-(mobile).png"><img src="images/flights-(mobile).png" alt="Flights list on mobile" loading="lazy" /></button>
+          <button class="shot" data-full="images/Configurations-library.png"><img src="images/Configurations-library.png" alt="Configurations library" loading="lazy" /></button>
+          <button class="shot" data-full="images/Chat-flight.png"><img src="images/Chat-flight.png" alt="Flight chat on tablet" loading="lazy" /></button>
+          <button class="shot" data-full="images/gallery/auto-assignment.jpg"><img src="images/gallery/auto-assignment.jpg" alt="Live roster with the auto-assignment panel" loading="lazy" /></button>
+        </div>
+        <div class="archive-col" data-speed="45">
+          <button class="shot" data-full="images/GSE-Utilization.png"><img src="images/GSE-Utilization.png" alt="Ground equipment utilization" loading="lazy" /></button>
+          <button class="shot" data-full="images/crew-shifts.png"><img src="images/crew-shifts.png" alt="Crew shifts" loading="lazy" /></button>
+          <button class="shot" data-full="images/kpi-event.png"><img src="images/kpi-event.png" alt="KPI event on mobile" loading="lazy" /></button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ─── Contact: where the line ends ─── -->
+    <footer class="contact rules" id="contact">
+      <div class="layer">
+        <p class="eyebrow">Contact</p>
+        <h2 class="contact-title" data-line-end>Say hello.</h2>
+        <div class="contact-links" data-fade>
+          <a class="pill pill--lg" href="mailto:christinajdoolan@gmail.com">christinajdoolan@gmail.com</a>
+          <a class="pill pill--lg" href="https://www.linkedin.com/in/christina-doolan-36b1a224a/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="pill pill--lg pill--solid" href="resume.html">Resume</a>
+        </div>
+        <p class="fine">© 2026 Christina Doolan. Designed and coded by me.</p>
+      </div>
+    </footer>
+  </main>
+
+  <div class="lightbox" hidden>
+    <button class="lightbox-close" aria-label="Close">Close</button>
+    <img alt="" />
+  </div>
+
+  <script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script is:inline src="assets/core.js"></script>
+  <script is:inline src="assets/f.js"></script>
+</body>
+</html>

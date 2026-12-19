@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head><script src="./_runtime/open-from-disk.js" data-key="20800a29-a8f5-4b59-b413-2bae90b95aba"></script>
+<meta charset="utf-8">
+<title>Timeline bar — all states (markup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* ── tokens (MW Mobile, dark) ─────────────────────────────────────────── */
+:root{
+  --halo-grey-700:#4c5a70; --halo-grey-800:#414d60; --halo-slate-b:#2e3748;
+  --halo-slate-c:#2b3851; --halo-slate-d:#1f283a; --halo-slate-e:#181d29;
+  --surface-primary:var(--halo-slate-d); --surface-secondary:var(--halo-slate-c);
+  --surface-tertiary:var(--halo-slate-b);
+  --content-primary:#fafafa; --content-secondary:#c9cfd8; --content-tertiary:#7c8798;
+  --content-invert:var(--halo-slate-e);
+  --content-critical:#e56a77; --content-positive:#46ad85;
+  --font-family-halo:'Inter',system-ui,sans-serif;
+}
+
+/* ── timeline bar ─────────────────────────────────────────────────────── */
+/* .tl-track   positioning context; left/width on children are % or px of it
+   .tl-sched   dashed schedule window  STA→STD        (z2, drawn over the bar)
+   .tl-bar     solid live window       ETA/ATA→ETD/ATD (24px inside the 30px window)
+   .tl-slip    hatched delta shoulder  schedule→live   (z3)
+                 --arr rounds left  · --dep rounds right · inner edge stays square
+                 --late red         · --early green
+   .tl-cap     end cap: --sched dashed · --est outlined · --act filled (z4, over slip) */
+.tl-track{position:relative;height:96px}
+.tl-sched{position:absolute;top:12px;height:30px;border:1px dashed var(--halo-grey-800);
+  border-radius:15px;z-index:2;box-sizing:border-box}
+.tl-sched--arr{border-radius:15px 0 0 15px;border-right:none}
+.tl-sched--dep{border-radius:0 15px 15px 0;border-left:none}
+.tl-bar{position:absolute;top:15px;height:24px;border-radius:12px;box-sizing:border-box;
+  background:var(--surface-secondary);border:1px solid var(--halo-grey-800);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px}
+.tl-bar--ghost{background:transparent;border:none}
+.tl-bar--open{justify-content:flex-start;padding-right:10px}
+.tl-bar--open-end{justify-content:flex-end;padding-left:10px}
+.tl-slip{position:absolute;top:15px;height:24px;min-width:14px;z-index:3}
+.tl-slip--arr{border-radius:12px 0 0 12px}
+.tl-slip--dep{border-radius:0 12px 12px 0}
+.tl-slip--late{background:repeating-linear-gradient(135deg,rgba(229,106,119,.45) 0 3px,rgba(229,106,119,.14) 3px 7px)}
+.tl-slip--early{background:repeating-linear-gradient(135deg,rgba(70,173,133,.45) 0 3px,rgba(70,173,133,.14) 3px 7px)}
+.tl-cap{width:20px;height:20px;border-radius:50%;box-sizing:border-box;flex:none;
+  position:relative;z-index:4;display:flex;align-items:center;justify-content:center}
+.tl-cap--sched{background:var(--halo-slate-e);border:1.5px dashed var(--content-tertiary);color:var(--content-secondary)}
+.tl-cap--est{background:var(--surface-tertiary);border:1.5px solid var(--content-primary);color:var(--content-primary)}
+.tl-cap--act{background:var(--content-primary);color:var(--content-invert)}
+.tl-dur{font:500 11px/14px var(--font-family-halo);letter-spacing:.05em;
+  color:var(--content-secondary);white-space:nowrap}
+.tl-dur--sched{color:var(--content-tertiary)}
+.tl-gap{flex:1;height:0;border-top:2px dashed var(--halo-grey-800);position:relative;
+  display:flex;align-items:center;justify-content:center}
+.tl-gap span{position:absolute;padding:3px 10px;border-radius:999px;background:var(--halo-slate-e);
+  border:1px solid var(--halo-grey-800);font:500 10px/14px var(--font-family-halo);
+  letter-spacing:.05em;color:var(--content-tertiary);white-space:nowrap}
+.tl-time{position:absolute;top:48px;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tl-time b{display:block;font:600 14px/18px var(--font-family-halo);color:var(--content-primary)}
+.tl-time i{display:block;font:400 11px/15px var(--font-family-halo);font-style:normal;color:var(--content-tertiary)}
+.tl-time em{display:block;font:500 10px/14px var(--font-family-halo);font-style:normal;
+  letter-spacing:.05em;color:var(--content-tertiary)}
+.late{color:var(--content-critical)}
+.early{color:var(--content-positive)}
+
+/* ── page chrome (not part of the component) ──────────────────────────── */
+body{margin:0;background:var(--surface-primary);color:var(--content-primary);
+  font-family:var(--font-family-halo);padding:32px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+.state{border-top:1px solid var(--halo-slate-b);padding-top:14px}
+.state h2{margin:0 0 2px;font:600 14px/20px var(--font-family-halo)}
+.state p{margin:0 0 4px;font:400 12px/18px var(--font-family-halo);color:var(--content-tertiary)}
+h1{font:600 20px/28px var(--font-family-halo);margin:0 0 4px}
+.intro{font:400 13px/20px var(--font-family-halo);color:var(--content-secondary);margin:0 0 20px}
+a{color:#1779da;text-decoration:none}
+a:hover{color:#4b9ce4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Timeline bar — all states</h1>
+  <p class="intro">Copy the markup inside each <code>.tl-track</code>. Positions are px here; in the timeline they are % of the row track.</p>
+
+  <!-- 1 · SCHEDULED ONLY ------------------------------------------------ -->
+  <div class="state">
+    <h2>Scheduled only</h2>
+    <p>No estimate yet. Dashed window, dashed caps, muted duration.</p>
+    <div class="tl-track">
+      <div class="tl-sched" style="left:40px;width:216px"></div>
+      <div class="tl-bar tl-bar--ghost" style="left:40px;width:216px">
+        <div class="tl-cap tl-cap--sched"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+        <span class="tl-dur tl-dur--sched">1H 30M</span>
+        <div class="tl-cap tl-cap--sched"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+      </div>
+      <div class="tl-time" style="left:40px"><em>STA</em><b style="color:var(--content-secondary)">01:00</b></div>
+      <div class="tl-time" style="left:256px"><em>STD</em><b style="color:var(--content-secondary)">02:30</b></div>
+    </div>
+  </div>
+
+  <!-- 2 · ESTIMATED LATE, BOTH ENDS -------------------------------------- -->
+  <div class="state">
+    <h2>Estimated late — inbound slip carried to outbound</h2>
+    <p>Two shoulders: STA→ETA and STD→ETD. Bar keeps its ground time.</p>
+    <div class="tl-track">
+      <div class="tl-sched" style="left:40px;width:216px"></div>
+      <div class="tl-slip tl-slip--arr tl-slip--late" style="left:40px;width:53px"></div>
+      <div class="tl-slip tl-slip--dep tl-slip--late" style="left:256px;width:53px"></div>
+      <div class="tl-bar" style="left:93px;width:216px">
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+        <span class="tl-dur">1H 30M</span>
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+      </div>
+      <div class="tl-time" style="left:93px"><em>ETA <span class="late">+22</span></em><b>01:22</b><i>STA 01:00</i></div>
+      <div class="tl-time" style="left:309px"><em>ETD <span class="late">+22</span></em><b>02:52</b><i>STD 02:30</i></div>
+    </div>
+  </div>
+
+  <!-- 3 · ESTIMATED EARLIER THAN SCHEDULED ------------------------------- -->
+  <div class="state">
+    <h2>Estimated earlier than scheduled</h2>
+    <p>Green shoulder on the arrival side; the extra time is absorbed as ground time, ETD unchanged.</p>
+    <div class="tl-track">
+      <div class="tl-sched" style="left:70px;width:216px"></div>
+      <div class="tl-slip tl-slip--arr tl-slip--early" style="left:41px;width:29px"></div>
+      <div class="tl-bar" style="left:41px;width:245px">
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+        <span class="tl-dur">1H 42M GROUND</span>
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+      </div>
+      <div class="tl-time" style="left:41px"><em>ETA <span class="early">−12</span></em><b>01:28</b><i>STA 01:40</i></div>
+      <div class="tl-time" style="left:286px"><em>ETD ON TIME</em><b>03:10</b><i>STD 03:10</i></div>
+    </div>
+  </div>
+
+  <!-- 4 · ACTUAL ARRIVAL, ESTIMATED DEPARTURE ---------------------------- -->
+  <div class="state">
+    <h2>Actual arrival, departure still estimated</h2>
+    <p>Filled cap on the left (ATA recorded), outlined cap on the right (ETD).</p>
+    <div class="tl-track">
+      <div class="tl-sched" style="left:40px;width:216px"></div>
+      <div class="tl-slip tl-slip--arr tl-slip--late" style="left:40px;width:14px"></div>
+      <div class="tl-slip tl-slip--dep tl-slip--late" style="left:256px;width:19px"></div>
+      <div class="tl-bar" style="left:54px;width:221px">
+        <div class="tl-cap tl-cap--act"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+        <span class="tl-dur">1H 32M</span>
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+      </div>
+      <div class="tl-time" style="left:54px"><em>ATA <span class="late">+6</span></em><b>01:06</b><i>STA 01:00</i></div>
+      <div class="tl-time" style="left:275px"><em>ETD <span class="late">+8</span></em><b>02:38</b><i>STD 02:30</i></div>
+    </div>
+  </div>
+
+  <!-- 5 · BOTH ACTUAL ---------------------------------------------------- -->
+  <div class="state">
+    <h2>Both actual — departed early</h2>
+    <p>Two filled caps. Green shoulder sits outside the bar, between ATD and STD.</p>
+    <div class="tl-track">
+      <div class="tl-sched" style="left:40px;width:216px"></div>
+      <div class="tl-slip tl-slip--dep tl-slip--early" style="left:242px;width:14px"></div>
+      <div class="tl-bar" style="left:40px;width:204px;border-color:var(--halo-grey-700)">
+        <div class="tl-cap tl-cap--act"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+        <span class="tl-dur">1H 25M</span>
+        <div class="tl-cap tl-cap--act"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+      </div>
+      <div class="tl-time" style="left:40px"><em>ATA ON TIME</em><b>01:00</b><i>STA 01:00</i></div>
+      <div class="tl-time" style="left:244px"><em>ATD <span class="early">−5</span></em><b>02:25</b><i>STD 02:30</i></div>
+    </div>
+  </div>
+
+  <!-- 6 · INBOUND ONLY --------------------------------------------------- -->
+  <div class="state">
+    <h2>Inbound only</h2>
+    <p>Schedule stub is open on the departure side; bar has one cap and an open right edge.</p>
+    <div class="tl-track">
+      <div class="tl-sched tl-sched--arr" style="left:40px;width:50px"></div>
+      <div class="tl-slip tl-slip--arr tl-slip--late" style="left:40px;width:31px"></div>
+      <div class="tl-bar tl-bar--open" style="left:71px">
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+        <span class="tl-dur">TERMINATES · NO OUTBOUND</span>
+      </div>
+      <div class="tl-time" style="left:71px"><em>ETA <span class="late">+13</span></em><b>03:33</b><i>STA 03:20</i></div>
+    </div>
+  </div>
+
+  <!-- 7 · OUTBOUND ONLY -------------------------------------------------- -->
+  <div class="state">
+    <h2>Outbound only</h2>
+    <p>Mirror of the inbound case: open left edge, single departure cap.</p>
+    <div class="tl-track">
+      <div class="tl-sched tl-sched--dep" style="left:206px;width:50px"></div>
+      <div class="tl-slip tl-slip--dep tl-slip--late" style="left:256px;width:43px"></div>
+      <div class="tl-bar tl-bar--open-end" style="left:60px;width:239px">
+        <span class="tl-dur">ORIGINATES · NO INBOUND</span>
+        <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+      </div>
+      <div class="tl-time" style="left:299px"><em>ETD <span class="late">+18</span></em><b>04:18</b><i>STD 04:00</i></div>
+    </div>
+  </div>
+
+  <!-- 8 · LONG GROUND TIME ----------------------------------------------- -->
+  <div class="state">
+    <h2>Inbound and outbound far apart</h2>
+    <p>Bar splits into two capsules joined by a dashed connector carrying the on-stand duration.</p>
+    <div class="tl-track">
+      <div class="tl-sched" style="left:40px;width:660px"></div>
+      <div class="tl-slip tl-slip--arr tl-slip--late" style="left:40px;width:14px"></div>
+      <div class="tl-bar tl-bar--ghost" style="left:54px;width:646px;padding:0">
+        <div class="tl-bar" style="position:static;flex:none;padding:0 10px 0 3px;border-color:var(--halo-grey-700)">
+          <div class="tl-cap tl-cap--act"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/></svg></div>
+          <span class="tl-dur">ARRIVED</span>
+        </div>
+        <div class="tl-gap"><span>4H 36M ON STAND</span></div>
+        <div class="tl-bar" style="position:static;flex:none;padding:0 3px 0 10px">
+          <span class="tl-dur">EST. OFF</span>
+          <div class="tl-cap tl-cap--est"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 16V6"/><path d="M8 9l4-4 4 4"/></svg></div>
+        </div>
+      </div>
+      <div class="tl-time" style="left:54px"><em>ATA <span class="late">+4</span></em><b>00:44</b><i>STA 00:40</i></div>
+      <div class="tl-time" style="left:700px"><em>ETD ON TIME</em><b>05:20</b><i>STD 05:20</i></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

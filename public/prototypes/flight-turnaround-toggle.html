@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Turnaround Toggle – Side Panel</title>
+<style>html,body{margin:0;background:#0F172A;font-family:Inter,system-ui,sans-serif}</style>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+</head><body><div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <rect width="16" height="16" rx="3" fill="#2563EB"/>
+    <path d="M4 8l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const EmptyCheck = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <rect x="0.5" y="0.5" width="15" height="15" rx="2.5" stroke="#4B5563"/>
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M4 4l8 8M12 4l-8 8" stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+const PlaneUp = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M22 16.5H2l4-8 4 2 4-6 4 4 4-1-1 9z" fill="none" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+    <path d="M2 20h20" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+const PlaneDown = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M22 7.5H2l4 8 4-2 4 6 4-4 4 1-1-9z" fill="none" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+    <path d="M2 4h20" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+const ArrowRight = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path d="M3 7h8M8 4l3 3-3 3" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const flights = {
+  inbound: {
+    label: "Inbound",
+    flight: "MW 242",
+    route: "LHR → AMS",
+    status: "Planned",
+    statusColor: "#0D7377",
+    risk: "Medium",
+    riskColor: "#F59E0B",
+    tasks: [
+      { label: "LM Inbound", tag: "Priority", alert: "1 unassigned", done: true },
+      { label: "GPU", done: true },
+      { label: "Tow-out", done: false },
+    ],
+  },
+  outbound: {
+    label: "Outbound",
+    flight: "MW 391",
+    route: "AMS → JFK",
+    status: "On Time",
+    statusColor: "#15803D",
+    risk: "Low",
+    riskColor: "#22C55E",
+    tasks: [
+      { label: "Fueling", tag: "Priority", done: false },
+      { label: "Catering Load", done: false },
+      { label: "Boarding", done: false },
+    ],
+  },
+};
+
+function FlightPanel() {
+  const [active, setActive] = useState("inbound");
+  const [tab, setTab] = useState("TASKS");
+  const f = flights[active];
+
+  return (
+    <div style={{
+      display: "flex", justifyContent: "center", alignItems: "center",
+      minHeight: "100vh", background: "#111827", padding: "24px"
+    }}>
+      <div style={{
+        width: 360, background: "#1E2A3A", borderRadius: 20,
+        overflow: "hidden", fontFamily: "system-ui, sans-serif", color: "white"
+      }}>
+        {/* Header */}
+        <div style={{ padding: "20px 20px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {active === "inbound" ? <PlaneDown /> : <PlaneUp />}
+              <span style={{ fontSize: 22, fontWeight: 700 }}>{f.flight}</span>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <div style={{
+                width: 36, height: 36, background: "#0D7377", borderRadius: 8,
+                display: "flex", alignItems: "center", justifyContent: "center"
+              }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="5" y="2" width="14" height="20" rx="2" stroke="white" strokeWidth="1.5"/>
+                  <path d="M9 7h6M9 11h6M9 15h4" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <button style={{
+                width: 36, height: 36, background: "#2D3F52", border: "none",
+                borderRadius: 8, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center"
+              }}>
+                <CloseIcon />
+              </button>
+            </div>
+          </div>
+
+          {/* Route + status row */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+            <span style={{
+              background: f.statusColor, color: "white", fontSize: 11,
+              fontWeight: 600, padding: "3px 8px", borderRadius: 4
+            }}>{f.status}</span>
+            <span style={{ color: "#6B7280", fontSize: 12 }}>{f.route}</span>
+          </div>
+
+          {/* ── TOGGLE ── */}
+          <div style={{
+            background: "#151F2C", borderRadius: 10, padding: 4,
+            display: "flex", gap: 4, marginBottom: 16, position: "relative"
+          }}>
+            {["inbound", "outbound"].map(key => {
+              const isActive = active === key;
+              const fl = flights[key];
+              return (
+                <button
+                  key={key}
+                  onClick={() => setActive(key)}
+                  style={{
+                    flex: 1, border: "none", cursor: "pointer",
+                    background: isActive ? "#253347" : "transparent",
+                    borderRadius: 7, padding: "8px 12px",
+                    transition: "background 0.2s",
+                    display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
+                    outline: isActive ? "1px solid #334D66" : "none"
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                    <span style={{ fontSize: 10, fontWeight: 600, color: isActive ? "#93C5FD" : "#6B7280", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                      {fl.label}
+                    </span>
+                    {key === "outbound" && (
+                      <span style={{ fontSize: 9, background: "#1D4ED8", color: "white", padding: "1px 5px", borderRadius: 3, fontWeight: 600 }}>
+                        TURN
+                      </span>
+                    )}
+                  </div>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: isActive ? "white" : "#4B5563" }}>
+                    {fl.flight}
+                  </span>
+                  <span style={{ fontSize: 10, color: isActive ? "#60A5FA" : "#374151" }}>
+                    {fl.route}
+                  </span>
+                </button>
+              );
+            })}
+            {/* connector arrow between the two */}
+            <div style={{
+              position: "absolute", left: "50%", top: "50%",
+              transform: "translate(-50%, -50%)",
+              background: "#1E2A3A", borderRadius: "50%",
+              width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center",
+              zIndex: 1, pointerEvents: "none"
+            }}>
+              <ArrowRight />
+            </div>
+          </div>
+        </div>
+
+        {/* Risk banner */}
+        <div style={{ padding: "0 20px 16px" }}>
+          <div style={{
+            background: "#151F2C", borderRadius: 8, padding: "10px 14px",
+            display: "flex", alignItems: "center", justifyContent: "space-between"
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#9CA3AF" }}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M1 12L7 2l6 10H1z" stroke="#9CA3AF" strokeWidth="1.2" strokeLinejoin="round"/>
+                <path d="M7 6v3M7 10.5v.5" stroke="#9CA3AF" strokeWidth="1.2" strokeLinecap="round"/>
+              </svg>
+              RISK OF DELAY:
+              <span style={{ color: f.riskColor, fontWeight: 700 }}>{f.risk}</span>
+            </div>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M3 4.5L6 7.5 9 4.5" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div style={{ padding: "0 20px", borderBottom: "1px solid #253347", display: "flex", gap: 24 }}>
+          {["TASKS", "CREW", "DETAILS", "CHAT"].map(t => (
+            <button key={t} onClick={() => setTab(t)} style={{
+              background: "none", border: "none", cursor: "pointer",
+              color: tab === t ? "white" : "#6B7280",
+              fontSize: 12, fontWeight: 700, paddingBottom: 10, paddingTop: 2,
+              borderBottom: tab === t ? "2px solid white" : "2px solid transparent",
+              transition: "color 0.15s"
+            }}>
+              {t}
+              {t === "TASKS" && <span style={{
+                marginLeft: 5, background: "#EF4444", color: "white",
+                fontSize: 9, fontWeight: 700, padding: "1px 5px", borderRadius: 8
+              }}>
+                {f.tasks.filter(x => !x.done).length}
+              </span>}
+            </button>
+          ))}
+        </div>
+
+        {/* Task list */}
+        <div style={{ padding: "16px 20px 24px", display: "flex", flexDirection: "column", gap: 10 }}>
+          {tab === "TASKS" && f.tasks.map((task, i) => (
+            <div key={i} style={{
+              background: "#253347", borderRadius: 10, padding: "14px",
+              display: "flex", alignItems: "center", gap: 12
+            }}>
+              {task.done ? <CheckIcon /> : <EmptyCheck />}
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontWeight: 600, fontSize: 14 }}>{task.label}</span>
+                  {task.tag && (
+                    <span style={{
+                      background: "#2D3F52", color: "#9CA3AF",
+                      fontSize: 10, padding: "2px 7px", borderRadius: 4
+                    }}>{task.tag}</span>
+                  )}
+                </div>
+                {task.alert && (
+                  <span style={{
+                    background: "#7F1D1D", color: "#FCA5A5",
+                    fontSize: 11, padding: "2px 7px", borderRadius: 4, marginTop: 4, display: "inline-block"
+                  }}>{task.alert}</span>
+                )}
+              </div>
+            </div>
+          ))}
+          {tab !== "TASKS" && (
+            <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", paddingTop: 32 }}>
+              {tab} content for {f.flight}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<FlightPanel />);
+</script></body></html>
