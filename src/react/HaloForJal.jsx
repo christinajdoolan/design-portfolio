@@ -484,7 +484,7 @@ import React, { useState, useEffect, useRef, Fragment } from "react";
             <div className="cs-hero-inner">
               <span className="cs-eyebrow">Japan Airlines Field App</span>
               <h1 className="cs-hero-title" data-hero-title style={{ maxWidth: "19ch" }}>
-                {split(<>Redesigning JAL’s ramp app for iPad, then adding new features.</>)}
+                {split(<>An iPad app built for the <I>ramp</I>.</>)}
               </h1>
               <p data-fade style={{ fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: "clamp(17px, 1.6vw, 21px)", lineHeight: 1.5, color: "rgba(27,32,30,0.75)", maxWidth: 680, margin: "20px 0 0" }}>I took HALO from phone to the iPad Mini JAL’s ramp crews use, then designed the new features JAL asked for after launch: Lead View, aircraft towing and more.</p>
               <div className="cs-hero-foot">
