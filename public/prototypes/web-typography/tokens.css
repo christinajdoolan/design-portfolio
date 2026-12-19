@@ -1,0 +1,176 @@
+/* HALO Web Typography — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --Surface-primary: #131620; /* Page background (HALO-Slate-F). */
+  --Surface-secondary: #1f283a; /* Panels, cards and modals sitting on the page (HALO-Slate-D). */
+  --Surface-tertiary: #2e3748; /* Table header rows and raised rows (HALO-Slate-B). */
+  --Border-primary: #475161; /* Dividers and card borders (HALO-Grey-800). */
+  --Content-primary: #fafafa; /* Default text: titles, values, identities (HALO-Grey-100). */
+  --Content-secondary: #e4e9ee; /* Secondary text that still needs to read clearly (HALO-Grey-300). */
+  --Content-tertiary: #b4bec8; /* Table headers, labels and the line under an identity (HALO-Grey-600). */
+  --Content-muted: #818991; /* Empty states, hints and hover labels (HALO-Grey-700). */
+  --Content-brand: #1779da; /* Links, primary buttons, selected tabs (Blue-500). */
+  --Content-positive: #6bbf9f; /* On-time and success text (Green-400). */
+  --Content-warning: #efd46b; /* Warnings and late-risk text (Yellow-500). */
+  --Content-critical: #e56a77; /* Errors, Required markers, late times (Red-400). */
+}
+:root {
+  --Font-size-300: 10px; /* Smallest size; nothing in the app goes below 10px. */
+  --Font-size-400: 12px; /* Same as mobile. */
+  --Font-size-500: 14px; /* Same as mobile; the default. */
+  --Font-size-600: 16px; /* Same as mobile. */
+  --Font-size-700: 18px; /* Same as mobile. */
+  --Font-size-800: 24px; /* Web only: page titles. */
+  --Font-size-900: 32px; /* Web only: KPI numbers. */
+  --Line-height-300: 12px; /* Stored as calc(12 / 10). */
+  --Line-height-400: 16px; /* Stored as calc(16 / 12). */
+  --Line-height-500: 18px; /* Stored as calc(18 / 14). */
+  --Line-height-600: 20px; /* Stored as calc(20 / 16). */
+  --Line-height-700: 22px; /* Stored as calc(22 / 18). */
+  --Line-height-800: 28px; /* Stored as calc(28 / 24). */
+  --Line-height-900: 40px; /* Stored as calc(40 / 32). */
+  --Font-weight-400: 400; /* Description-small and Chat-medium only. */
+  --Font-weight-500: 500; /* Regular text: Status-meta and Description-medium. */
+  --Font-weight-600: 600; /* Titles, buttons and every -strong style. */
+  --font-sans: "Inter", "Noto Sans JP", sans-serif;
+  --text-Title-large: 600 24px/28px var(--font-sans); /* Page title, one per page. On two-column pages it is the selected item's name in the main panel. */
+  --text-Title-medium: 600 18px/22px var(--font-sans); /* Anything directly on a page: panel, section, widget and modal titles; confirmation questions; every empty-state headline. */
+  --text-Title-small: 600 16px/20px var(--font-sans); /* Titles nested inside a region: card titles and sub-sections. */
+  --text-Description-medium: 500 14px/18px var(--font-sans); /* The line under any title (page, modal, card), messages, banners, the explanation under an empty-state headline. */
+  --text-Description-small: 400 12px/16px var(--font-sans); /* Help text, hints, errors, Required markers, "(optional)", the explanation under a setting or option, event notes. */
+  --text-Status-meta-xlarge-strong: 600 32px/40px var(--font-sans); /* Dashboard KPI numbers. A count is data, so it is a Status-meta style. */
+  --text-Status-meta-medium: 500 14px/18px var(--font-sans); /* The default. Values, table cells, inputs, every table header, labels above a form field. */
+  --text-Status-meta-medium-strong: 600 14px/18px var(--font-sans); /* The identity of a row or item, side-panel group headers and item names, labels to the left of a field, card and panel titles. */
+  --text-Status-meta-small: 500 12px/16px var(--font-sans); /* Read-only labels over a medium value, the line under an identity, compact data, simple hovers. */
+  --text-Status-meta-small-strong: 600 12px/16px var(--font-sans); /* Pills, counts, timeline bar labels, bold text in hovers. */
+  --text-Status-meta-xsmall: 500 10px/12px var(--font-sans); /* Captions and timestamps in dense timelines and maps; read-only labels over a small value; grey text in hovers. */
+  --text-Status-meta-xsmall-strong: 600 10px/12px var(--font-sans); /* Tiny badges and counters, small pills, a pill inside another pill or bar. */
+  --text-Button-medium: 600 14px/18px var(--font-sans); /* Buttons, tabs, sub-tabs, segmented options, nav items. */
+  --text-Button-small: 600 12px/16px var(--font-sans); /* Small buttons and text links, Expand all / Collapse all, buttons inside hovers. */
+  --text-Chat-medium: 400 14px/18px var(--font-sans); /* Chat message bodies only. */
+}
+.Title-large {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Title-medium {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Title-small {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Description-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.Description-small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.Status-meta-xlarge-strong {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Status-meta-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.Status-meta-medium-strong {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Status-meta-small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.Status-meta-small-strong {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Status-meta-xsmall {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.Status-meta-xsmall-strong {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Button-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Button-small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.Chat-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

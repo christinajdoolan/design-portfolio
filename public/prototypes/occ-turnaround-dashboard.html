@@ -1,0 +1,1252 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="claude:report-ref" content="eb71004e-412c-80c7-88fb-b501a8e419f1"><meta http-equiv="Content-Security-Policy" content="form-action 'none'"><script>{let answered,enter,asked;const form=HTMLFormElement.prototype,{requestSubmit}=form,watch=new MutationObserver(seen=>{answered||=seen.some(m=>!m.attributeName||m.target.getAttribute(m.attributeName)!==m.oldValue);if(answered)watch.disconnect()});for(const type of["keydown","keyup","click"])addEventListener(type,e=>{if(e.isTrusted){if(type=="click"&&enter&&!e.detail)return;enter=type=="keydown"&&e.key=="Enter"}answered=false;watch.observe(document.body??document,{subtree:true,childList:true,attributeOldValue:true,characterData:true})},true);addEventListener("focusin",()=>{answered=true},true);form.requestSubmit=function(by){asked=true;try{requestSubmit.call(this,by)}finally{asked=false}};addEventListener("submit",e=>{for(let at=e.submitter;at;at=at.parentElement?.closest("form *"))answered||=Object.entries(at).some(([key,props])=>key.startsWith("__reactProps$")&&props.onClick);if(e.isTrusted&&(!answered||asked||window.webkitConvertPointFromNodeToPage))for(const call of["preventDefault","stopImmediatePropagation"])e[call]=()=>{delete e[call]};answered=true},true);addEventListener("submit",e=>{if((e.submitter?.formMethod||e.target.method)!="dialog")e.preventDefault()})}</script><title>OCC Turnaround Monitoring Dashboard</title><script type="module" src="/_runtime/legacy-react.core.88fbe02806a2fa38b15849c8f8f2ecbb.js"></script></head><body><pre id="react-source" hidden>
+
+import { useState, useRef } from "react";
+
+const NOW_HOUR = 13; // simulated current time in hours
+
+const flights = {
+  planning: [
+    {
+      id: "MW242", route: "LHR → JFK", eta: "14:50", etd: "16:30", stand: "505", aircraft: "B777",
+      etaH: 14.83, etdH: 16.5,
+      risks: [
+        { type: "critical", label: "Missing registration", tab: "details" },
+        { type: "critical", label: "3 tasks unassigned", tab: "tasks" },
+        { type: "warning", label: "No lead assigned", tab: "details" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 0, total: 10, status: "unassigned" },
+        { name: "Tow-cert-001", priority: true, assigned: 0, total: 1, status: "unassigned" },
+        { name: "GPU", priority: false, assigned: 0, total: 10, status: "unassigned" },
+        { name: "Tow-out", priority: false, assigned: 0, total: 4, status: "disabled" },
+      ],
+      crew: [],
+      details: { registration: "", flightType: "", lead: "", stand: "505", aircraft: "B777", etd: "16:30", eta: "14:50", delayCodes: [] }
+    },
+    {
+      id: "BA435", route: "CDG → LHR", eta: "15:10", etd: "17:00", stand: "312", aircraft: "A320",
+      etaH: 15.17, etdH: 17.0,
+      risks: [
+        { type: "critical", label: "2 tasks unassigned", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 2, total: 10, status: "partial" },
+        { name: "Tow-cert-001", priority: true, assigned: 0, total: 1, status: "unassigned" },
+        { name: "GPU", priority: false, assigned: 3, total: 6, status: "partial" },
+      ],
+      crew: [{ name: "James Kirk", status: "acknowledged" }, { name: "Lena Park", status: "acknowledged" }],
+      details: { registration: "G-EUUX", flightType: "Standard", lead: "James Wilson", stand: "312", aircraft: "A320", etd: "17:00", eta: "15:10", delayCodes: [] }
+    },
+    {
+      id: "EK101", route: "DXB → LHR", eta: "15:45", etd: "18:00", stand: "201", aircraft: "A380",
+      etaH: 15.75, etdH: 18.0,
+      risks: [
+        { type: "warning", label: "1 task understaffed", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 8, total: 10, status: "partial" },
+        { name: "GPU", priority: false, assigned: 4, total: 6, status: "partial" },
+      ],
+      crew: [{ name: "Maria Santos", status: "acknowledged" }],
+      details: { registration: "A6-EEU", flightType: "Wide-body", lead: "Tom Hughes", stand: "201", aircraft: "A380", etd: "18:00", eta: "15:45", delayCodes: [] }
+    },
+  ],
+  startingSoon: [
+    {
+      id: "LH779", route: "FRA → LHR", eta: "13:05", etd: "14:30", stand: "118", aircraft: "B737",
+      etaH: 13.08, etdH: 14.5,
+      risks: [
+        { type: "critical", label: "2 crew unacknowledged", tab: "crew" },
+        { type: "critical", label: "Missing registration", tab: "details" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 4, total: 4, status: "assigned" },
+        { name: "Tow-cert-001", priority: true, assigned: 1, total: 1, status: "assigned" },
+        { name: "GPU", priority: false, assigned: 3, total: 3, status: "assigned" },
+      ],
+      crew: [
+        { name: "Bob Brown", status: "acknowledged" },
+        { name: "Alice Smith", status: "acknowledged" },
+        { name: "Charlie Johnson", status: "unacknowledged" },
+        { name: "Diana Lee", status: "unacknowledged" },
+      ],
+      details: { registration: "", flightType: "Standard", lead: "James Wilson", stand: "118", aircraft: "B737", etd: "14:30", eta: "13:05", delayCodes: [] }
+    },
+    {
+      id: "AF220", route: "CDG → LHR", eta: "13:20", etd: "15:00", stand: "407", aircraft: "A319",
+      etaH: 13.33, etdH: 15.0,
+      risks: [
+        { type: "warning", label: "1 crew unacknowledged", tab: "crew" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 3, total: 3, status: "assigned" },
+        { name: "GPU", priority: false, assigned: 2, total: 2, status: "assigned" },
+      ],
+      crew: [
+        { name: "Sam Reed", status: "acknowledged" },
+        { name: "Priya Nair", status: "unacknowledged" },
+      ],
+      details: { registration: "F-GRHU", flightType: "Standard", lead: "Claire Dumont", stand: "407", aircraft: "A319", etd: "15:00", eta: "13:20", delayCodes: [] }
+    },
+  ],
+  inProgress: [
+    {
+      id: "VS401", route: "JFK → LHR", eta: "11:30", etd: "13:15", stand: "606", aircraft: "A350",
+      etaH: 11.5, etdH: 13.25,
+      risks: [
+        { type: "critical", label: "Priority task behind schedule", tab: "tasks" },
+        { type: "critical", label: "Flight delay: 30m", tab: "details" },
+        { type: "warning", label: "Unanswered chat message", tab: "chat" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 6, total: 10, completed: 2, status: "behind" },
+        { name: "Tow-cert-001", priority: true, assigned: 1, total: 1, completed: 0, status: "behind" },
+        { name: "GPU", priority: false, assigned: 4, total: 6, completed: 3, status: "on-track" },
+      ],
+      crew: [
+        { name: "Bob Brown", status: "acknowledged" },
+        { name: "Alice Smith", status: "acknowledged" },
+        { name: "Charlie Johnson", status: "acknowledged" },
+        { name: "Diana Lee", status: "unacknowledged" },
+      ],
+      details: { registration: "G-VWND", flightType: "Standard", lead: "James Wilson", stand: "606", aircraft: "A350", etd: "13:15", eta: "11:30", delayCodes: [{ code: "4301", minutes: 30 }] }
+    },
+    {
+      id: "QF001", route: "SYD → LHR", eta: "10:45", etd: "12:30", stand: "702", aircraft: "B787",
+      etaH: 10.75, etdH: 12.5,
+      risks: [
+        { type: "warning", label: "1 task behind schedule", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 8, total: 10, completed: 6, status: "on-track" },
+        { name: "GPU", priority: false, assigned: 3, total: 4, completed: 1, status: "behind" },
+      ],
+      crew: [{ name: "Lena Park", status: "acknowledged" }, { name: "Tom Hughes", status: "acknowledged" }],
+      details: { registration: "VH-ZNA", flightType: "Standard", lead: "Sarah Chen", stand: "702", aircraft: "B787", etd: "12:30", eta: "10:45", delayCodes: [] }
+    },
+  ],
+  departed: [
+    {
+      id: "IB345", route: "MAD → LHR", eta: "09:00", etd: "10:30", stand: "210", aircraft: "A321",
+      etaH: 9.0, etdH: 10.5,
+      risks: [
+        { type: "critical", label: "Flight type not entered", tab: "details" },
+        { type: "critical", label: "Delay codes missing", tab: "details" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 4, total: 4, completed: 4, status: "complete" },
+        { name: "GPU", priority: false, assigned: 2, total: 2, completed: 2, status: "complete" },
+      ],
+      crew: [{ name: "James Kirk", status: "acknowledged" }],
+      details: { registration: "EC-MXV", flightType: "", lead: "Ana Lopez", stand: "210", aircraft: "A321", etd: "10:30", eta: "09:00", delayCodes: [] }
+    },
+    {
+      id: "TK791", route: "IST → LHR", eta: "09:45", etd: "11:15", stand: "305", aircraft: "B737",
+      etaH: 9.75, etdH: 11.25,
+      risks: [
+        { type: "warning", label: "1 task incomplete", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 3, total: 3, completed: 3, status: "complete" },
+        { name: "GPU", priority: false, assigned: 2, total: 2, completed: 1, status: "incomplete" },
+      ],
+      crew: [{ name: "Maria Santos", status: "acknowledged" }],
+      details: { registration: "TC-JFU", flightType: "Standard", lead: "Kemal Aydin", stand: "305", aircraft: "B737", etd: "11:15", eta: "09:45", delayCodes: [{ code: "4201", minutes: 10 }] }
+    },
+  ]
+};
+
+const stageConfig = {
+  planning: { label: "Planning Phase", color: "#3B82F6", bg: "#1e3a5f", dot: "#60A5FA", icon: "📋" },
+  startingSoon: { label: "Arrival Phase", color: "#F59E0B", bg: "#3d2e0a", dot: "#FCD34D", icon: "⏱" },
+  inProgress: { label: "Turnaround Phase", color: "#EF4444", bg: "#3d1515", dot: "#F87171", icon: "✈️" },
+  departed: { label: "Close-out Phase", color: "#10B981", bg: "#0d3326", dot: "#34D399", icon: "🛬" },
+};
+
+const getRiskLevel = (flight) => {
+  const criticals = flight.risks.filter(r => r.type === "critical").length;
+  const warnings = flight.risks.filter(r => r.type === "warning").length;
+  if (criticals >= 2) return { label: "High", color: "#EF4444", bg: "#4a1a1a", border: "#EF4444", icon: "🔴" };
+  if (criticals === 1) return { label: "Medium", color: "#F97316", bg: "#3d1f00", border: "#F97316", icon: "🟠" };
+  if (warnings > 0) return { label: "Low", color: "#F59E0B", bg: "#3d2e0a", border: "#F59E0B", icon: "🟡" };
+  return { label: "None", color: "#10B981", bg: "#0d3326", border: "#10B981", icon: "🟢" };
+};
+
+const riskColor = (type) => type === "critical"
+  ? { bg: "#4a1a1a", border: "#EF4444", text: "#F87171" }
+  : { bg: "#3d2e0a", border: "#F59E0B", text: "#FCD34D" };
+
+const allFlights = Object.entries(flights).flatMap(([stage, list]) => list.map(f => ({ ...f, stage })));
+
+// ── Gantt helpers ────────────────────────────────────────────────
+const GANTT_START = 8;
+const GANTT_END = 19;
+const GANTT_HOURS = GANTT_END - GANTT_START;
+const pct = (h) => ((h - GANTT_START) / GANTT_HOURS) * 100;
+
+// ── Shared sub-panels ────────────────────────────────────────────
+function DualBar({ actual, expected, color }) {
+  return (
+    &lt;div style={{ position: "relative", height: 8, background: "#1e2640", borderRadius: 4, overflow: "visible" }}>
+      {/* Actual fill */}
+      &lt;div style={{ width: `${actual}%`, height: "100%", background: color, borderRadius: 4, transition: "width 0.3s" }} />
+      {/* Expected tick */}
+      &lt;div style={{
+        position: "absolute", left: `${expected}%`, top: -3, width: 2, height: 14,
+        background: "#ffffff50", borderRadius: 1, transform: "translateX(-50%)"
+      }} />
+    &lt;/div>
+  );
+}
+
+function TasksPanel({ flight }) {
+  const [expanded, setExpanded] = useState(false);
+  const isActive = flight.stage === "inProgress" || flight.stage === "departed";
+
+  if (!isActive) {
+    // Planning / Arrival phase — just show assignment state, no progress bars
+    return (
+      &lt;div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {flight.tasks.map((t, i) => {
+          const sc = t.status === "unassigned" ? "#EF4444" : t.status === "partial" ? "#F59E0B" : "#10B981";
+          return (
+            &lt;div key={i} style={{ background: "#0f1420", borderRadius: 10, padding: "12px 14px", border: `1px solid ${t.status === "unassigned" ? "#EF444430" : "#1e2640"}` }}>
+              &lt;div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                &lt;div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  {t.priority &amp;&amp; &lt;span style={{ background: "#3d1f00", color: "#FB923C", border: "1px solid #F97316", borderRadius: 4, fontSize: 10, padding: "1px 5px", fontWeight: 700 }}>PRIORITY&lt;/span>}
+                  &lt;span style={{ color: "#e2e8f0", fontWeight: 600, fontSize: 13 }}>{t.name}&lt;/span>
+                &lt;/div>
+                &lt;span style={{ color: sc, fontSize: 12, fontWeight: 600, textTransform: "uppercase" }}>{t.status}&lt;/span>
+              &lt;/div>
+              &lt;div style={{ color: "#4a5578", fontSize: 11, marginTop: 4 }}>{t.assigned ?? 0}/{t.total} assigned&lt;/div>
+            &lt;/div>
+          );
+        })}
+      &lt;/div>
+    );
+  }
+
+  // Calculate overall progress
+  const totalEvents = flight.tasks.reduce((a, t) => a + t.total, 0);
+  const completedEvents = flight.tasks.reduce((a, t) => a + (t.completed ?? 0), 0);
+  const actualPct = Math.round((completedEvents / totalEvents) * 100);
+
+  // Expected pct: simulate based on stage — in progress ~50% through window, departed = 100%
+  const expectedPct = flight.stage === "departed" ? 100 : 60;
+  const gap = expectedPct - actualPct;
+  const overallColor = gap > 25 ? "#EF4444" : gap > 10 ? "#F59E0B" : "#10B981";
+
+  return (
+    &lt;div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* Overall progress card */}
+      &lt;div style={{ background: "#0f1420", borderRadius: 10, padding: "14px", border: `1px solid ${overallColor}30` }}>
+        &lt;div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          &lt;span style={{ color: "#e2e8f0", fontWeight: 700, fontSize: 13 }}>Overall Progress&lt;/span>
+          &lt;div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            &lt;span style={{ color: "#6b7a99", fontSize: 11 }}>{completedEvents}/{totalEvents} events&lt;/span>
+            &lt;span style={{ color: overallColor, fontWeight: 700, fontSize: 13 }}>{actualPct}%&lt;/span>
+          &lt;/div>
+        &lt;/div>
+        &lt;DualBar actual={actualPct} expected={expectedPct} color={overallColor} />
+        &lt;div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+          &lt;span style={{ color: "#4a5578", fontSize: 10 }}>Actual: {actualPct}%&lt;/span>
+          &lt;div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            &lt;div style={{ width: 8, height: 2, background: "#ffffff50", borderRadius: 1 }} />
+            &lt;span style={{ color: "#4a5578", fontSize: 10 }}>Expected: {expectedPct}%&lt;/span>
+          &lt;/div>
+        &lt;/div>
+        {gap > 10 &amp;&amp; (
+          &lt;div style={{ marginTop: 8, background: gap > 25 ? "#4a1a1a" : "#3d2e0a", borderRadius: 6, padding: "5px 10px", display: "flex", alignItems: "center", gap: 6 }}>
+            &lt;span style={{ fontSize: 11 }}>{gap > 25 ? "⚠" : "●"}&lt;/span>
+            &lt;span style={{ color: gap > 25 ? "#F87171" : "#FCD34D", fontSize: 11, fontWeight: 500 }}>{gap}% behind schedule&lt;/span>
+          &lt;/div>
+        )}
+
+        {/* Expand toggle */}
+        &lt;button onClick={() => setExpanded(e => !e)} style={{ marginTop: 10, width: "100%", background: "#1e2640", border: "none", color: "#8892a4", borderRadius: 6, padding: "6px 0", fontSize: 11, cursor: "pointer" }}>
+          {expanded ? "▲ Hide breakdown" : "▼ Show breakdown by task"}
+        &lt;/button>
+      &lt;/div>
+
+      {/* Per-task breakdown */}
+      {expanded &amp;&amp; (
+        &lt;div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {[...flight.tasks].sort((a, b) => b.priority - a.priority).map((t, i) => {
+            const done = t.completed ?? 0;
+            const ap = Math.round((done / t.total) * 100);
+            const ep = flight.stage === "departed" ? 100 : 60;
+            const g = ep - ap;
+            const sc = g > 25 ? "#EF4444" : g > 10 ? "#F59E0B" : "#10B981";
+            return (
+              &lt;div key={i} style={{ background: "#0f1420", borderRadius: 10, padding: "12px 14px", border: `1px solid ${sc}20` }}>
+                &lt;div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  &lt;div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    {t.priority &amp;&amp; &lt;span style={{ background: "#3d1f00", color: "#FB923C", border: "1px solid #F97316", borderRadius: 4, fontSize: 10, padding: "1px 5px", fontWeight: 700 }}>PRIORITY&lt;/span>}
+                    &lt;span style={{ color: "#e2e8f0", fontWeight: 600, fontSize: 13 }}>{t.name}&lt;/span>
+                  &lt;/div>
+                  &lt;span style={{ color: sc, fontSize: 11, fontWeight: 600 }}>{done}/{t.total}&lt;/span>
+                &lt;/div>
+                &lt;DualBar actual={ap} expected={ep} color={sc} />
+                {g > 10 &amp;&amp; &lt;div style={{ color: g > 25 ? "#F87171" : "#FCD34D", fontSize: 10, marginTop: 4 }}>{g}% behind&lt;/div>}
+              &lt;/div>
+            );
+          })}
+        &lt;/div>
+      )}
+    &lt;/div>
+  );
+}
+
+function CrewPanel({ flight }) {
+  return (
+    &lt;div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {flight.crew.length === 0 &amp;&amp; &lt;p style={{ color: "#4a5578", fontSize: 13 }}>No crew assigned yet.&lt;/p>}
+      {flight.crew.map((c, i) => (
+        &lt;div key={i} style={{ background: "#0f1420", borderRadius: 10, padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", border: `1px solid ${c.status === "unacknowledged" ? "#EF444430" : "#1e2640"}` }}>
+          &lt;div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            &lt;div style={{ width: 32, height: 32, borderRadius: "50%", background: "#1e2640", display: "flex", alignItems: "center", justifyContent: "center", color: "#6b7a99", fontSize: 12 }}>
+              {c.name.split(" ").map(n => n[0]).join("")}
+            &lt;/div>
+            &lt;span style={{ color: "#e2e8f0", fontSize: 13, fontWeight: 500 }}>{c.name}&lt;/span>
+          &lt;/div>
+          &lt;span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: c.status === "acknowledged" ? "#0d3326" : "#4a1a1a", color: c.status === "acknowledged" ? "#34D399" : "#F87171", border: `1px solid ${c.status === "acknowledged" ? "#10B981" : "#EF4444"}` }}>
+            {c.status === "acknowledged" ? "✓ Acknowledged" : "✗ Unacknowledged"}
+          &lt;/span>
+        &lt;/div>
+      ))}
+    &lt;/div>
+  );
+}
+
+function DetailsPanel({ flight }) {
+  const d = flight.details;
+  const fields = [
+    { label: "Registration", value: d.registration, missing: !d.registration },
+    { label: "Flight Type", value: d.flightType, missing: !d.flightType },
+    { label: "Lead", value: d.lead, missing: !d.lead },
+    { label: "Stand", value: d.stand },
+    { label: "Aircraft", value: d.aircraft },
+    { label: "ETA", value: d.eta },
+    { label: "ETD", value: d.etd },
+  ];
+  return (
+    &lt;div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      &lt;div style={{ background: "#0f1420", borderRadius: 10, padding: 14, border: "1px solid #1e2640" }}>
+        &lt;div style={{ color: "#8892a4", fontSize: 11, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}>Flight Info&lt;/div>
+        &lt;div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {fields.map((f, i) => (
+            &lt;div key={i}>
+              &lt;div style={{ color: "#4a5578", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>{f.label}&lt;/div>
+              &lt;div style={{ color: f.missing ? "#F87171" : "#e2e8f0", fontSize: 13, fontWeight: 500, marginTop: 2 }}>{f.missing ? "⚠ Missing" : f.value}&lt;/div>
+            &lt;/div>
+          ))}
+        &lt;/div>
+      &lt;/div>
+      {d.delayCodes.length > 0 &amp;&amp; (
+        &lt;div style={{ background: "#0f1420", borderRadius: 10, padding: 14, border: "1px solid #EF444430" }}>
+          &lt;div style={{ color: "#F87171", fontSize: 11, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}>⚠ Delay Codes&lt;/div>
+          {d.delayCodes.map((dc, i) => (
+            &lt;div key={i} style={{ display: "flex", justifyContent: "space-between", color: "#e2e8f0", fontSize: 13 }}>
+              &lt;span>Code {dc.code}&lt;/span>
+              &lt;span style={{ color: "#F87171", fontWeight: 600 }}>+{dc.minutes} min&lt;/span>
+            &lt;/div>
+          ))}
+        &lt;/div>
+      )}
+    &lt;/div>
+  );
+}
+
+function SidePanel({ flight, onClose }) {
+  const s = stageConfig[flight.stage];
+  const defaultTab = flight.risks[0]?.tab || "tasks";
+  const [activeTab, setActiveTab] = useState(defaultTab);
+  const criticals = flight.risks.filter(r => r.type === "critical").length;
+  return (
+    &lt;div style={{ position: "fixed", right: 0, top: 0, bottom: 0, width: 380, background: "#0d1117", borderLeft: "1px solid #1e2640", display: "flex", flexDirection: "column", zIndex: 100, boxShadow: "-8px 0 32px rgba(0,0,0,0.5)" }}>
+      &lt;div style={{ padding: "20px 20px 0", borderBottom: "1px solid #1e2640" }}>
+        &lt;div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+          &lt;div>
+            &lt;span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>✈ {flight.id}&lt;/span>
+            &lt;div style={{ color: "#6b7a99", fontSize: 12, marginTop: 2 }}>{flight.route} · Stand {flight.stand}&lt;/div>
+          &lt;/div>
+          &lt;button onClick={onClose} style={{ background: "#1e2640", border: "none", color: "#8892a4", borderRadius: 8, width: 32, height: 32, cursor: "pointer", fontSize: 16 }}>✕&lt;/button>
+        &lt;/div>
+        &lt;div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: s.bg, border: `1px solid ${s.color}40`, borderRadius: 20, padding: "3px 10px", marginBottom: 12 }}>
+          &lt;span style={{ fontSize: 11 }}>{s.icon}&lt;/span>
+          &lt;span style={{ color: s.color, fontSize: 11, fontWeight: 600 }}>{s.label}&lt;/span>
+        &lt;/div>
+        {(() => {
+          const rl = getRiskLevel(flight);
+          return (
+            &lt;div style={{ background: "#0f1420", borderRadius: 8, padding: "10px 12px", marginBottom: 12, border: `1px solid #1e2640` }}>
+              &lt;div style={{ color: "#8892a4", fontSize: 10, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Active risks&lt;/div>
+              {/* Overall risk of delay */}
+              &lt;div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: rl.bg, border: `1px solid ${rl.border}40`, borderRadius: 8, padding: "8px 12px", marginBottom: flight.risks.length > 0 ? 10 : 0 }}>
+                &lt;span style={{ color: "#8892a4", fontSize: 12 }}>Risk of delay&lt;/span>
+                &lt;div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  &lt;span style={{ fontSize: 12 }}>{rl.icon}&lt;/span>
+                  &lt;span style={{ color: rl.color, fontWeight: 700, fontSize: 13 }}>{rl.label}&lt;/span>
+                &lt;/div>
+              &lt;/div>
+              {/* Individual risks */}
+              {flight.risks.map((r, i) => {
+                const c = riskColor(r.type);
+                return (
+                  &lt;div key={i} onClick={() => setActiveTab(r.tab)} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", marginBottom: 3, padding: "3px 0" }}>
+                    &lt;span style={{ color: c.text, fontSize: 11 }}>{r.type === "critical" ? "⚠" : "●"}&lt;/span>
+                    &lt;span style={{ color: c.text, fontSize: 12, fontWeight: 500 }}>{r.label}&lt;/span>
+                    &lt;span style={{ color: "#4a5578", fontSize: 10, marginLeft: "auto" }}>→ {r.tab}&lt;/span>
+                  &lt;/div>
+                );
+              })}
+            &lt;/div>
+          );
+        })()}
+        &lt;div style={{ display: "flex" }}>
+          {["tasks", "crew", "details", "chat"].map(tab => (
+            &lt;button key={tab} onClick={() => setActiveTab(tab)} style={{ flex: 1, padding: "8px 0", background: "none", border: "none", borderBottom: activeTab === tab ? `2px solid ${s.color}` : "2px solid transparent", color: activeTab === tab ? "#fff" : "#4a5578", fontSize: 12, fontWeight: activeTab === tab ? 600 : 400, cursor: "pointer", textTransform: "capitalize" }}>{tab}&lt;/button>
+          ))}
+        &lt;/div>
+      &lt;/div>
+      &lt;div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+        {activeTab === "tasks" &amp;&amp; &lt;TasksPanel flight={flight} />}
+        {activeTab === "crew" &amp;&amp; &lt;CrewPanel flight={flight} />}
+        {activeTab === "details" &amp;&amp; &lt;DetailsPanel flight={flight} />}
+        {activeTab === "chat" &amp;&amp; &lt;div style={{ color: "#4a5578", fontSize: 13, textAlign: "center", marginTop: 40 }}>Chat view — coming soon&lt;/div>}
+      &lt;/div>
+    &lt;/div>
+  );
+}
+
+// ── Board view ───────────────────────────────────────────────────
+function RiskPill({ risk }) {
+  const c = riskColor(risk.type);
+  return &lt;span style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text, borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{risk.type === "critical" ? "⚠ " : "● "}{risk.label}&lt;/span>;
+}
+
+function FlightCard({ flight, onClick }) {
+  const criticals = flight.risks.filter(r => r.type === "critical").length;
+  const warnings = flight.risks.filter(r => r.type === "warning").length;
+  return (
+    &lt;div onClick={() => onClick(flight)} style={{ background: "#161c2a", border: `1px solid ${criticals > 0 ? "#EF444440" : "#2a3347"}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", borderLeft: `3px solid ${criticals > 0 ? "#EF4444" : warnings > 0 ? "#F59E0B" : "#10B981"}` }}
+      onMouseEnter={e => e.currentTarget.style.background = "#1e2640"}
+      onMouseLeave={e => e.currentTarget.style.background = "#161c2a"}>
+      &lt;div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+        &lt;div>
+          &lt;div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            &lt;span style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>{flight.id}&lt;/span>
+            &lt;span style={{ color: "#6b7a99", fontSize: 12 }}>{flight.route}&lt;/span>
+          &lt;/div>
+          &lt;div style={{ color: "#4a5578", fontSize: 11, marginTop: 2 }}>Stand {flight.stand} · {flight.aircraft} · ETA {flight.eta} → ETD {flight.etd}&lt;/div>
+        &lt;/div>
+        &lt;div style={{ display: "flex", gap: 4 }}>
+          {criticals > 0 &amp;&amp; &lt;span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⚠ {criticals}&lt;/span>}
+          {warnings > 0 &amp;&amp; &lt;span style={{ background: "#3d2e0a", color: "#FCD34D", border: "1px solid #F59E0B", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>● {warnings}&lt;/span>}
+        &lt;/div>
+      &lt;/div>
+      &lt;div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+        {flight.risks.map((r, i) => &lt;RiskPill key={i} risk={r} />)}
+      &lt;/div>
+    &lt;/div>
+  );
+}
+
+function BoardView({ onSelect }) {
+  return (
+    &lt;div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
+      {Object.entries(flights).map(([key, list]) => {
+        const s = stageConfig[key];
+        const totalCritical = list.reduce((a, f) => a + f.risks.filter(r => r.type === "critical").length, 0);
+        return (
+          &lt;div key={key} style={{ flex: 1 }}>
+            &lt;div style={{ background: s.bg, border: `1px solid ${s.color}30`, borderRadius: 10, padding: "12px 14px", marginBottom: 12 }}>
+              &lt;div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                &lt;div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  &lt;span>{s.icon}&lt;/span>
+                  &lt;span style={{ color: s.color, fontWeight: 700, fontSize: 13 }}>{s.label}&lt;/span>
+                &lt;/div>
+                &lt;div style={{ display: "flex", gap: 4 }}>
+                  &lt;span style={{ color: "#8892a4", fontSize: 11 }}>{list.length} flights&lt;/span>
+                  {totalCritical > 0 &amp;&amp; &lt;span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 20, padding: "1px 7px", fontSize: 11, fontWeight: 700 }}>⚠ {totalCritical}&lt;/span>}
+                &lt;/div>
+              &lt;/div>
+            &lt;/div>
+            &lt;div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {list.map(f => &lt;FlightCard key={f.id} flight={{ ...f, stage: key }} onClick={onSelect} />)}
+            &lt;/div>
+          &lt;/div>
+        );
+      })}
+    &lt;/div>
+  );
+}
+
+// ── Gantt view ───────────────────────────────────────────────────
+function GanttView({ onSelect }) {
+  const hours = Array.from({ length: GANTT_HOURS + 1 }, (_, i) => GANTT_START + i);
+  const nowPct = pct(NOW_HOUR);
+
+  return (
+    &lt;div style={{ background: "#0d1117", borderRadius: 12, overflow: "hidden", border: "1px solid #1e2640" }}>
+      {/* Hour headers */}
+      &lt;div style={{ display: "flex", borderBottom: "1px solid #1e2640", background: "#080c14" }}>
+        &lt;div style={{ width: 160, minWidth: 160, padding: "10px 16px", color: "#4a5578", fontSize: 11, borderRight: "1px solid #1e2640" }}>FLIGHT&lt;/div>
+        &lt;div style={{ flex: 1, position: "relative", display: "flex" }}>
+          {hours.map(h => (
+            &lt;div key={h} style={{ flex: 1, textAlign: "center", padding: "10px 0", color: h === Math.floor(NOW_HOUR) ? "#60A5FA" : "#4a5578", fontSize: 11, fontWeight: h === Math.floor(NOW_HOUR) ? 700 : 400, borderRight: "1px solid #1e264020" }}>
+              {String(h).padStart(2, "0")}:00
+            &lt;/div>
+          ))}
+        &lt;/div>
+      &lt;/div>
+
+      {/* Stage groups */}
+      {Object.entries(flights).map(([stageKey, list]) => {
+        const s = stageConfig[stageKey];
+        return (
+          &lt;div key={stageKey}>
+            {/* Stage label row */}
+            &lt;div style={{ display: "flex", alignItems: "center", background: s.bg, borderBottom: "1px solid #1e2640" }}>
+              &lt;div style={{ width: 160, minWidth: 160, padding: "7px 16px", display: "flex", alignItems: "center", gap: 6, borderRight: "1px solid #1e2640" }}>
+                &lt;span style={{ fontSize: 11 }}>{s.icon}&lt;/span>
+                &lt;span style={{ color: s.color, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>{s.label}&lt;/span>
+              &lt;/div>
+              &lt;div style={{ flex: 1, position: "relative" }}>
+                {/* Now line in header */}
+                &lt;div style={{ position: "absolute", left: `${nowPct}%`, top: 0, bottom: 0, width: 1, background: "#60A5FA30" }} />
+              &lt;/div>
+            &lt;/div>
+
+            {/* Flight rows */}
+            {list.map(f => {
+              const criticals = f.risks.filter(r => r.type === "critical").length;
+              const warnings = f.risks.filter(r => r.type === "warning").length;
+              const barColor = criticals > 0 ? "#EF4444" : warnings > 0 ? "#F59E0B" : s.color;
+              const barBg = criticals > 0 ? "#4a1a1a" : warnings > 0 ? "#3d2e0a" : s.bg;
+              const left = pct(f.etaH);
+              const width = pct(f.etdH) - left;
+
+              return (
+                &lt;div key={f.id} style={{ display: "flex", alignItems: "center", borderBottom: "1px solid #1e264040", minHeight: 52 }}
+                  onMouseEnter={e => e.currentTarget.style.background = "#1e264020"}
+                  onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                  {/* Flight label */}
+                  &lt;div style={{ width: 160, minWidth: 160, padding: "0 16px", borderRight: "1px solid #1e2640", cursor: "pointer" }} onClick={() => onSelect({ ...f, stage: stageKey })}>
+                    &lt;div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      &lt;span style={{ color: "#fff", fontWeight: 700, fontSize: 13 }}>{f.id}&lt;/span>
+                      {criticals > 0 &amp;&amp; &lt;span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 10, padding: "0px 5px", fontSize: 10, fontWeight: 700 }}>⚠{criticals}&lt;/span>}
+                      {warnings > 0 &amp;&amp; !criticals &amp;&amp; &lt;span style={{ background: "#3d2e0a", color: "#FCD34D", border: "1px solid #F59E0B", borderRadius: 10, padding: "0px 5px", fontSize: 10, fontWeight: 700 }}>●{warnings}&lt;/span>}
+                    &lt;/div>
+                    &lt;div style={{ color: "#4a5578", fontSize: 10, marginTop: 1 }}>{f.route} · {f.stand}&lt;/div>
+                  &lt;/div>
+
+                  {/* Timeline area */}
+                  &lt;div style={{ flex: 1, position: "relative", height: 52 }}>
+                    {/* Grid lines */}
+                    {hours.map(h => (
+                      &lt;div key={h} style={{ position: "absolute", left: `${pct(h)}%`, top: 0, bottom: 0, width: 1, background: "#1e264030" }} />
+                    ))}
+
+                    {/* Now line */}
+                    &lt;div style={{ position: "absolute", left: `${nowPct}%`, top: 0, bottom: 0, width: 2, background: "#3B82F6", zIndex: 3 }} />
+
+                    {/* Turnaround bar */}
+                    &lt;div onClick={() => onSelect({ ...f, stage: stageKey })} style={{
+                      position: "absolute", left: `${left}%`, width: `${width}%`,
+                      top: "50%", transform: "translateY(-50%)", height: 28,
+                      background: barBg, border: `1px solid ${barColor}`,
+                      borderRadius: 6, cursor: "pointer", display: "flex", alignItems: "center",
+                      paddingLeft: 8, gap: 6, overflow: "hidden", zIndex: 2,
+                      boxShadow: criticals > 0 ? `0 0 8px ${barColor}40` : "none"
+                    }}>
+                      &lt;span style={{ color: barColor, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{f.eta} → {f.etd}&lt;/span>
+                      {f.risks.slice(0, 2).map((r, i) => {
+                        const c = riskColor(r.type);
+                        return &lt;span key={i} style={{ background: c.bg, color: c.text, borderRadius: 10, padding: "1px 6px", fontSize: 10, whiteSpace: "nowrap", fontWeight: 600 }}>{r.label}&lt;/span>;
+                      })}
+                    &lt;/div>
+                  &lt;/div>
+                &lt;/div>
+              );
+            })}
+          &lt;/div>
+        );
+      })}
+    &lt;/div>
+  );
+}
+
+// ── App ──────────────────────────────────────────────────────────
+export default function App() {
+  const [selected, setSelected] = useState(null);
+  const [view, setView] = useState("board");
+
+  const totalCritical = allFlights.reduce((a, f) => a + f.risks.filter(r => r.type === "critical").length, 0);
+  const totalWarning = allFlights.reduce((a, f) => a + f.risks.filter(r => r.type === "warning").length, 0);
+
+  return (
+    &lt;div style={{ background: "#080c14", minHeight: "100vh", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", color: "#e2e8f0" }}>
+      {/* Top bar */}
+      &lt;div style={{ background: "#0d1117", borderBottom: "1px solid #1e2640", padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        &lt;div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          &lt;span style={{ fontSize: 18 }}>✈&lt;/span>
+          &lt;span style={{ fontWeight: 700, fontSize: 16, color: "#fff" }}>HALO OCC&lt;/span>
+          &lt;span style={{ color: "#4a5578", fontSize: 12 }}>Turnaround Monitor&lt;/span>
+        &lt;/div>
+        &lt;div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {/* View toggle */}
+          &lt;div style={{ background: "#161c2a", borderRadius: 8, padding: 3, display: "flex", gap: 2, border: "1px solid #1e2640" }}>
+            {[["board", "⊞ Board"], ["gantt", "≡ Timeline"]].map(([v, label]) => (
+              &lt;button key={v} onClick={() => setView(v)} style={{
+                background: view === v ? "#1e2640" : "none", border: "none",
+                color: view === v ? "#fff" : "#4a5578", borderRadius: 6,
+                padding: "5px 12px", fontSize: 12, fontWeight: view === v ? 600 : 400,
+                cursor: "pointer", transition: "all 0.15s"
+              }}>{label}&lt;/button>
+            ))}
+          &lt;/div>
+          &lt;span style={{ color: "#4a5578", fontSize: 12 }}>LHR · {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}&lt;/span>
+          {totalCritical > 0 &amp;&amp; &lt;span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>⚠ {totalCritical} critical&lt;/span>}
+          {totalWarning > 0 &amp;&amp; &lt;span style={{ background: "#3d2e0a", color: "#FCD34D", border: "1px solid #F59E0B", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>● {totalWarning} warnings&lt;/span>}
+        &lt;/div>
+      &lt;/div>
+
+      {/* Main content */}
+      &lt;div style={{ padding: "20px 24px", marginRight: selected ? 380 : 0, transition: "margin-right 0.25s" }}>
+        {view === "board"
+          ? &lt;BoardView onSelect={setSelected} />
+          : &lt;GanttView onSelect={setSelected} />
+        }
+      &lt;/div>
+
+      {selected &amp;&amp; &lt;SidePanel flight={selected} onClose={() => setSelected(null)} />}
+    &lt;/div>
+  );
+}
+</pre><script type="text/plain">
+import { useState, useRef } from "react";
+
+const NOW_HOUR = 13; // simulated current time in hours
+
+const flights = {
+  planning: [
+    {
+      id: "MW242", route: "LHR → JFK", eta: "14:50", etd: "16:30", stand: "505", aircraft: "B777",
+      etaH: 14.83, etdH: 16.5,
+      risks: [
+        { type: "critical", label: "Missing registration", tab: "details" },
+        { type: "critical", label: "3 tasks unassigned", tab: "tasks" },
+        { type: "warning", label: "No lead assigned", tab: "details" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 0, total: 10, status: "unassigned" },
+        { name: "Tow-cert-001", priority: true, assigned: 0, total: 1, status: "unassigned" },
+        { name: "GPU", priority: false, assigned: 0, total: 10, status: "unassigned" },
+        { name: "Tow-out", priority: false, assigned: 0, total: 4, status: "disabled" },
+      ],
+      crew: [],
+      details: { registration: "", flightType: "", lead: "", stand: "505", aircraft: "B777", etd: "16:30", eta: "14:50", delayCodes: [] }
+    },
+    {
+      id: "BA435", route: "CDG → LHR", eta: "15:10", etd: "17:00", stand: "312", aircraft: "A320",
+      etaH: 15.17, etdH: 17.0,
+      risks: [
+        { type: "critical", label: "2 tasks unassigned", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 2, total: 10, status: "partial" },
+        { name: "Tow-cert-001", priority: true, assigned: 0, total: 1, status: "unassigned" },
+        { name: "GPU", priority: false, assigned: 3, total: 6, status: "partial" },
+      ],
+      crew: [{ name: "James Kirk", status: "acknowledged" }, { name: "Lena Park", status: "acknowledged" }],
+      details: { registration: "G-EUUX", flightType: "Standard", lead: "James Wilson", stand: "312", aircraft: "A320", etd: "17:00", eta: "15:10", delayCodes: [] }
+    },
+    {
+      id: "EK101", route: "DXB → LHR", eta: "15:45", etd: "18:00", stand: "201", aircraft: "A380",
+      etaH: 15.75, etdH: 18.0,
+      risks: [
+        { type: "warning", label: "1 task understaffed", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 8, total: 10, status: "partial" },
+        { name: "GPU", priority: false, assigned: 4, total: 6, status: "partial" },
+      ],
+      crew: [{ name: "Maria Santos", status: "acknowledged" }],
+      details: { registration: "A6-EEU", flightType: "Wide-body", lead: "Tom Hughes", stand: "201", aircraft: "A380", etd: "18:00", eta: "15:45", delayCodes: [] }
+    },
+  ],
+  startingSoon: [
+    {
+      id: "LH779", route: "FRA → LHR", eta: "13:05", etd: "14:30", stand: "118", aircraft: "B737",
+      etaH: 13.08, etdH: 14.5,
+      risks: [
+        { type: "critical", label: "2 crew unacknowledged", tab: "crew" },
+        { type: "critical", label: "Missing registration", tab: "details" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 4, total: 4, status: "assigned" },
+        { name: "Tow-cert-001", priority: true, assigned: 1, total: 1, status: "assigned" },
+        { name: "GPU", priority: false, assigned: 3, total: 3, status: "assigned" },
+      ],
+      crew: [
+        { name: "Bob Brown", status: "acknowledged" },
+        { name: "Alice Smith", status: "acknowledged" },
+        { name: "Charlie Johnson", status: "unacknowledged" },
+        { name: "Diana Lee", status: "unacknowledged" },
+      ],
+      details: { registration: "", flightType: "Standard", lead: "James Wilson", stand: "118", aircraft: "B737", etd: "14:30", eta: "13:05", delayCodes: [] }
+    },
+    {
+      id: "AF220", route: "CDG → LHR", eta: "13:20", etd: "15:00", stand: "407", aircraft: "A319",
+      etaH: 13.33, etdH: 15.0,
+      risks: [
+        { type: "warning", label: "1 crew unacknowledged", tab: "crew" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 3, total: 3, status: "assigned" },
+        { name: "GPU", priority: false, assigned: 2, total: 2, status: "assigned" },
+      ],
+      crew: [
+        { name: "Sam Reed", status: "acknowledged" },
+        { name: "Priya Nair", status: "unacknowledged" },
+      ],
+      details: { registration: "F-GRHU", flightType: "Standard", lead: "Claire Dumont", stand: "407", aircraft: "A319", etd: "15:00", eta: "13:20", delayCodes: [] }
+    },
+  ],
+  inProgress: [
+    {
+      id: "VS401", route: "JFK → LHR", eta: "11:30", etd: "13:15", stand: "606", aircraft: "A350",
+      etaH: 11.5, etdH: 13.25,
+      risks: [
+        { type: "critical", label: "Priority task behind schedule", tab: "tasks" },
+        { type: "critical", label: "Flight delay: 30m", tab: "details" },
+        { type: "warning", label: "Unanswered chat message", tab: "chat" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 6, total: 10, completed: 2, status: "behind" },
+        { name: "Tow-cert-001", priority: true, assigned: 1, total: 1, completed: 0, status: "behind" },
+        { name: "GPU", priority: false, assigned: 4, total: 6, completed: 3, status: "on-track" },
+      ],
+      crew: [
+        { name: "Bob Brown", status: "acknowledged" },
+        { name: "Alice Smith", status: "acknowledged" },
+        { name: "Charlie Johnson", status: "acknowledged" },
+        { name: "Diana Lee", status: "unacknowledged" },
+      ],
+      details: { registration: "G-VWND", flightType: "Standard", lead: "James Wilson", stand: "606", aircraft: "A350", etd: "13:15", eta: "11:30", delayCodes: [{ code: "4301", minutes: 30 }] }
+    },
+    {
+      id: "QF001", route: "SYD → LHR", eta: "10:45", etd: "12:30", stand: "702", aircraft: "B787",
+      etaH: 10.75, etdH: 12.5,
+      risks: [
+        { type: "warning", label: "1 task behind schedule", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 8, total: 10, completed: 6, status: "on-track" },
+        { name: "GPU", priority: false, assigned: 3, total: 4, completed: 1, status: "behind" },
+      ],
+      crew: [{ name: "Lena Park", status: "acknowledged" }, { name: "Tom Hughes", status: "acknowledged" }],
+      details: { registration: "VH-ZNA", flightType: "Standard", lead: "Sarah Chen", stand: "702", aircraft: "B787", etd: "12:30", eta: "10:45", delayCodes: [] }
+    },
+  ],
+  departed: [
+    {
+      id: "IB345", route: "MAD → LHR", eta: "09:00", etd: "10:30", stand: "210", aircraft: "A321",
+      etaH: 9.0, etdH: 10.5,
+      risks: [
+        { type: "critical", label: "Flight type not entered", tab: "details" },
+        { type: "critical", label: "Delay codes missing", tab: "details" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 4, total: 4, completed: 4, status: "complete" },
+        { name: "GPU", priority: false, assigned: 2, total: 2, completed: 2, status: "complete" },
+      ],
+      crew: [{ name: "James Kirk", status: "acknowledged" }],
+      details: { registration: "EC-MXV", flightType: "", lead: "Ana Lopez", stand: "210", aircraft: "A321", etd: "10:30", eta: "09:00", delayCodes: [] }
+    },
+    {
+      id: "TK791", route: "IST → LHR", eta: "09:45", etd: "11:15", stand: "305", aircraft: "B737",
+      etaH: 9.75, etdH: 11.25,
+      risks: [
+        { type: "warning", label: "1 task incomplete", tab: "tasks" },
+      ],
+      tasks: [
+        { name: "LM Inbound", priority: true, assigned: 3, total: 3, completed: 3, status: "complete" },
+        { name: "GPU", priority: false, assigned: 2, total: 2, completed: 1, status: "incomplete" },
+      ],
+      crew: [{ name: "Maria Santos", status: "acknowledged" }],
+      details: { registration: "TC-JFU", flightType: "Standard", lead: "Kemal Aydin", stand: "305", aircraft: "B737", etd: "11:15", eta: "09:45", delayCodes: [{ code: "4201", minutes: 10 }] }
+    },
+  ]
+};
+
+const stageConfig = {
+  planning: { label: "Planning Phase", color: "#3B82F6", bg: "#1e3a5f", dot: "#60A5FA", icon: "📋" },
+  startingSoon: { label: "Arrival Phase", color: "#F59E0B", bg: "#3d2e0a", dot: "#FCD34D", icon: "⏱" },
+  inProgress: { label: "Turnaround Phase", color: "#EF4444", bg: "#3d1515", dot: "#F87171", icon: "✈️" },
+  departed: { label: "Close-out Phase", color: "#10B981", bg: "#0d3326", dot: "#34D399", icon: "🛬" },
+};
+
+const getRiskLevel = (flight) => {
+  const criticals = flight.risks.filter(r => r.type === "critical").length;
+  const warnings = flight.risks.filter(r => r.type === "warning").length;
+  if (criticals >= 2) return { label: "High", color: "#EF4444", bg: "#4a1a1a", border: "#EF4444", icon: "🔴" };
+  if (criticals === 1) return { label: "Medium", color: "#F97316", bg: "#3d1f00", border: "#F97316", icon: "🟠" };
+  if (warnings > 0) return { label: "Low", color: "#F59E0B", bg: "#3d2e0a", border: "#F59E0B", icon: "🟡" };
+  return { label: "None", color: "#10B981", bg: "#0d3326", border: "#10B981", icon: "🟢" };
+};
+
+const riskColor = (type) => type === "critical"
+  ? { bg: "#4a1a1a", border: "#EF4444", text: "#F87171" }
+  : { bg: "#3d2e0a", border: "#F59E0B", text: "#FCD34D" };
+
+const allFlights = Object.entries(flights).flatMap(([stage, list]) => list.map(f => ({ ...f, stage })));
+
+// ── Gantt helpers ────────────────────────────────────────────────
+const GANTT_START = 8;
+const GANTT_END = 19;
+const GANTT_HOURS = GANTT_END - GANTT_START;
+const pct = (h) => ((h - GANTT_START) / GANTT_HOURS) * 100;
+
+// ── Shared sub-panels ────────────────────────────────────────────
+function DualBar({ actual, expected, color }) {
+  return (
+    <div style={{ position: "relative", height: 8, background: "#1e2640", borderRadius: 4, overflow: "visible" }}>
+      {/* Actual fill */}
+      <div style={{ width: `${actual}%`, height: "100%", background: color, borderRadius: 4, transition: "width 0.3s" }} />
+      {/* Expected tick */}
+      <div style={{
+        position: "absolute", left: `${expected}%`, top: -3, width: 2, height: 14,
+        background: "#ffffff50", borderRadius: 1, transform: "translateX(-50%)"
+      }} />
+    <\/div>
+  );
+}
+
+function TasksPanel({ flight }) {
+  const [expanded, setExpanded] = useState(false);
+  const isActive = flight.stage === "inProgress" || flight.stage === "departed";
+
+  if (!isActive) {
+    // Planning / Arrival phase — just show assignment state, no progress bars
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {flight.tasks.map((t, i) => {
+          const sc = t.status === "unassigned" ? "#EF4444" : t.status === "partial" ? "#F59E0B" : "#10B981";
+          return (
+            <div key={i} style={{ background: "#0f1420", borderRadius: 10, padding: "12px 14px", border: `1px solid ${t.status === "unassigned" ? "#EF444430" : "#1e2640"}` }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  {t.priority && <span style={{ background: "#3d1f00", color: "#FB923C", border: "1px solid #F97316", borderRadius: 4, fontSize: 10, padding: "1px 5px", fontWeight: 700 }}>PRIORITY<\/span>}
+                  <span style={{ color: "#e2e8f0", fontWeight: 600, fontSize: 13 }}>{t.name}<\/span>
+                <\/div>
+                <span style={{ color: sc, fontSize: 12, fontWeight: 600, textTransform: "uppercase" }}>{t.status}<\/span>
+              <\/div>
+              <div style={{ color: "#4a5578", fontSize: 11, marginTop: 4 }}>{t.assigned ?? 0}/{t.total} assigned<\/div>
+            <\/div>
+          );
+        })}
+      <\/div>
+    );
+  }
+
+  // Calculate overall progress
+  const totalEvents = flight.tasks.reduce((a, t) => a + t.total, 0);
+  const completedEvents = flight.tasks.reduce((a, t) => a + (t.completed ?? 0), 0);
+  const actualPct = Math.round((completedEvents / totalEvents) * 100);
+
+  // Expected pct: simulate based on stage — in progress ~50% through window, departed = 100%
+  const expectedPct = flight.stage === "departed" ? 100 : 60;
+  const gap = expectedPct - actualPct;
+  const overallColor = gap > 25 ? "#EF4444" : gap > 10 ? "#F59E0B" : "#10B981";
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* Overall progress card */}
+      <div style={{ background: "#0f1420", borderRadius: 10, padding: "14px", border: `1px solid ${overallColor}30` }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <span style={{ color: "#e2e8f0", fontWeight: 700, fontSize: 13 }}>Overall Progress<\/span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ color: "#6b7a99", fontSize: 11 }}>{completedEvents}/{totalEvents} events<\/span>
+            <span style={{ color: overallColor, fontWeight: 700, fontSize: 13 }}>{actualPct}%<\/span>
+          <\/div>
+        <\/div>
+        <DualBar actual={actualPct} expected={expectedPct} color={overallColor} />
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+          <span style={{ color: "#4a5578", fontSize: 10 }}>Actual: {actualPct}%<\/span>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <div style={{ width: 8, height: 2, background: "#ffffff50", borderRadius: 1 }} />
+            <span style={{ color: "#4a5578", fontSize: 10 }}>Expected: {expectedPct}%<\/span>
+          <\/div>
+        <\/div>
+        {gap > 10 && (
+          <div style={{ marginTop: 8, background: gap > 25 ? "#4a1a1a" : "#3d2e0a", borderRadius: 6, padding: "5px 10px", display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ fontSize: 11 }}>{gap > 25 ? "⚠" : "●"}<\/span>
+            <span style={{ color: gap > 25 ? "#F87171" : "#FCD34D", fontSize: 11, fontWeight: 500 }}>{gap}% behind schedule<\/span>
+          <\/div>
+        )}
+
+        {/* Expand toggle */}
+        <button onClick={() => setExpanded(e => !e)} style={{ marginTop: 10, width: "100%", background: "#1e2640", border: "none", color: "#8892a4", borderRadius: 6, padding: "6px 0", fontSize: 11, cursor: "pointer" }}>
+          {expanded ? "▲ Hide breakdown" : "▼ Show breakdown by task"}
+        <\/button>
+      <\/div>
+
+      {/* Per-task breakdown */}
+      {expanded && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {[...flight.tasks].sort((a, b) => b.priority - a.priority).map((t, i) => {
+            const done = t.completed ?? 0;
+            const ap = Math.round((done / t.total) * 100);
+            const ep = flight.stage === "departed" ? 100 : 60;
+            const g = ep - ap;
+            const sc = g > 25 ? "#EF4444" : g > 10 ? "#F59E0B" : "#10B981";
+            return (
+              <div key={i} style={{ background: "#0f1420", borderRadius: 10, padding: "12px 14px", border: `1px solid ${sc}20` }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    {t.priority && <span style={{ background: "#3d1f00", color: "#FB923C", border: "1px solid #F97316", borderRadius: 4, fontSize: 10, padding: "1px 5px", fontWeight: 700 }}>PRIORITY<\/span>}
+                    <span style={{ color: "#e2e8f0", fontWeight: 600, fontSize: 13 }}>{t.name}<\/span>
+                  <\/div>
+                  <span style={{ color: sc, fontSize: 11, fontWeight: 600 }}>{done}/{t.total}<\/span>
+                <\/div>
+                <DualBar actual={ap} expected={ep} color={sc} />
+                {g > 10 && <div style={{ color: g > 25 ? "#F87171" : "#FCD34D", fontSize: 10, marginTop: 4 }}>{g}% behind<\/div>}
+              <\/div>
+            );
+          })}
+        <\/div>
+      )}
+    <\/div>
+  );
+}
+
+function CrewPanel({ flight }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {flight.crew.length === 0 && <p style={{ color: "#4a5578", fontSize: 13 }}>No crew assigned yet.<\/p>}
+      {flight.crew.map((c, i) => (
+        <div key={i} style={{ background: "#0f1420", borderRadius: 10, padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", border: `1px solid ${c.status === "unacknowledged" ? "#EF444430" : "#1e2640"}` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#1e2640", display: "flex", alignItems: "center", justifyContent: "center", color: "#6b7a99", fontSize: 12 }}>
+              {c.name.split(" ").map(n => n[0]).join("")}
+            <\/div>
+            <span style={{ color: "#e2e8f0", fontSize: 13, fontWeight: 500 }}>{c.name}<\/span>
+          <\/div>
+          <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: c.status === "acknowledged" ? "#0d3326" : "#4a1a1a", color: c.status === "acknowledged" ? "#34D399" : "#F87171", border: `1px solid ${c.status === "acknowledged" ? "#10B981" : "#EF4444"}` }}>
+            {c.status === "acknowledged" ? "✓ Acknowledged" : "✗ Unacknowledged"}
+          <\/span>
+        <\/div>
+      ))}
+    <\/div>
+  );
+}
+
+function DetailsPanel({ flight }) {
+  const d = flight.details;
+  const fields = [
+    { label: "Registration", value: d.registration, missing: !d.registration },
+    { label: "Flight Type", value: d.flightType, missing: !d.flightType },
+    { label: "Lead", value: d.lead, missing: !d.lead },
+    { label: "Stand", value: d.stand },
+    { label: "Aircraft", value: d.aircraft },
+    { label: "ETA", value: d.eta },
+    { label: "ETD", value: d.etd },
+  ];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ background: "#0f1420", borderRadius: 10, padding: 14, border: "1px solid #1e2640" }}>
+        <div style={{ color: "#8892a4", fontSize: 11, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}>Flight Info<\/div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {fields.map((f, i) => (
+            <div key={i}>
+              <div style={{ color: "#4a5578", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>{f.label}<\/div>
+              <div style={{ color: f.missing ? "#F87171" : "#e2e8f0", fontSize: 13, fontWeight: 500, marginTop: 2 }}>{f.missing ? "⚠ Missing" : f.value}<\/div>
+            <\/div>
+          ))}
+        <\/div>
+      <\/div>
+      {d.delayCodes.length > 0 && (
+        <div style={{ background: "#0f1420", borderRadius: 10, padding: 14, border: "1px solid #EF444430" }}>
+          <div style={{ color: "#F87171", fontSize: 11, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}>⚠ Delay Codes<\/div>
+          {d.delayCodes.map((dc, i) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", color: "#e2e8f0", fontSize: 13 }}>
+              <span>Code {dc.code}<\/span>
+              <span style={{ color: "#F87171", fontWeight: 600 }}>+{dc.minutes} min<\/span>
+            <\/div>
+          ))}
+        <\/div>
+      )}
+    <\/div>
+  );
+}
+
+function SidePanel({ flight, onClose }) {
+  const s = stageConfig[flight.stage];
+  const defaultTab = flight.risks[0]?.tab || "tasks";
+  const [activeTab, setActiveTab] = useState(defaultTab);
+  const criticals = flight.risks.filter(r => r.type === "critical").length;
+  return (
+    <div style={{ position: "fixed", right: 0, top: 0, bottom: 0, width: 380, background: "#0d1117", borderLeft: "1px solid #1e2640", display: "flex", flexDirection: "column", zIndex: 100, boxShadow: "-8px 0 32px rgba(0,0,0,0.5)" }}>
+      <div style={{ padding: "20px 20px 0", borderBottom: "1px solid #1e2640" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+          <div>
+            <span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>✈ {flight.id}<\/span>
+            <div style={{ color: "#6b7a99", fontSize: 12, marginTop: 2 }}>{flight.route} · Stand {flight.stand}<\/div>
+          <\/div>
+          <button onClick={onClose} style={{ background: "#1e2640", border: "none", color: "#8892a4", borderRadius: 8, width: 32, height: 32, cursor: "pointer", fontSize: 16 }}>✕<\/button>
+        <\/div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: s.bg, border: `1px solid ${s.color}40`, borderRadius: 20, padding: "3px 10px", marginBottom: 12 }}>
+          <span style={{ fontSize: 11 }}>{s.icon}<\/span>
+          <span style={{ color: s.color, fontSize: 11, fontWeight: 600 }}>{s.label}<\/span>
+        <\/div>
+        {(() => {
+          const rl = getRiskLevel(flight);
+          return (
+            <div style={{ background: "#0f1420", borderRadius: 8, padding: "10px 12px", marginBottom: 12, border: `1px solid #1e2640` }}>
+              <div style={{ color: "#8892a4", fontSize: 10, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Active risks<\/div>
+              {/* Overall risk of delay */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: rl.bg, border: `1px solid ${rl.border}40`, borderRadius: 8, padding: "8px 12px", marginBottom: flight.risks.length > 0 ? 10 : 0 }}>
+                <span style={{ color: "#8892a4", fontSize: 12 }}>Risk of delay<\/span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontSize: 12 }}>{rl.icon}<\/span>
+                  <span style={{ color: rl.color, fontWeight: 700, fontSize: 13 }}>{rl.label}<\/span>
+                <\/div>
+              <\/div>
+              {/* Individual risks */}
+              {flight.risks.map((r, i) => {
+                const c = riskColor(r.type);
+                return (
+                  <div key={i} onClick={() => setActiveTab(r.tab)} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", marginBottom: 3, padding: "3px 0" }}>
+                    <span style={{ color: c.text, fontSize: 11 }}>{r.type === "critical" ? "⚠" : "●"}<\/span>
+                    <span style={{ color: c.text, fontSize: 12, fontWeight: 500 }}>{r.label}<\/span>
+                    <span style={{ color: "#4a5578", fontSize: 10, marginLeft: "auto" }}>→ {r.tab}<\/span>
+                  <\/div>
+                );
+              })}
+            <\/div>
+          );
+        })()}
+        <div style={{ display: "flex" }}>
+          {["tasks", "crew", "details", "chat"].map(tab => (
+            <button key={tab} onClick={() => setActiveTab(tab)} style={{ flex: 1, padding: "8px 0", background: "none", border: "none", borderBottom: activeTab === tab ? `2px solid ${s.color}` : "2px solid transparent", color: activeTab === tab ? "#fff" : "#4a5578", fontSize: 12, fontWeight: activeTab === tab ? 600 : 400, cursor: "pointer", textTransform: "capitalize" }}>{tab}<\/button>
+          ))}
+        <\/div>
+      <\/div>
+      <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+        {activeTab === "tasks" && <TasksPanel flight={flight} />}
+        {activeTab === "crew" && <CrewPanel flight={flight} />}
+        {activeTab === "details" && <DetailsPanel flight={flight} />}
+        {activeTab === "chat" && <div style={{ color: "#4a5578", fontSize: 13, textAlign: "center", marginTop: 40 }}>Chat view — coming soon<\/div>}
+      <\/div>
+    <\/div>
+  );
+}
+
+// ── Board view ───────────────────────────────────────────────────
+function RiskPill({ risk }) {
+  const c = riskColor(risk.type);
+  return <span style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text, borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{risk.type === "critical" ? "⚠ " : "● "}{risk.label}<\/span>;
+}
+
+function FlightCard({ flight, onClick }) {
+  const criticals = flight.risks.filter(r => r.type === "critical").length;
+  const warnings = flight.risks.filter(r => r.type === "warning").length;
+  return (
+    <div onClick={() => onClick(flight)} style={{ background: "#161c2a", border: `1px solid ${criticals > 0 ? "#EF444440" : "#2a3347"}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", borderLeft: `3px solid ${criticals > 0 ? "#EF4444" : warnings > 0 ? "#F59E0B" : "#10B981"}` }}
+      onMouseEnter={e => e.currentTarget.style.background = "#1e2640"}
+      onMouseLeave={e => e.currentTarget.style.background = "#161c2a"}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>{flight.id}<\/span>
+            <span style={{ color: "#6b7a99", fontSize: 12 }}>{flight.route}<\/span>
+          <\/div>
+          <div style={{ color: "#4a5578", fontSize: 11, marginTop: 2 }}>Stand {flight.stand} · {flight.aircraft} · ETA {flight.eta} → ETD {flight.etd}<\/div>
+        <\/div>
+        <div style={{ display: "flex", gap: 4 }}>
+          {criticals > 0 && <span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⚠ {criticals}<\/span>}
+          {warnings > 0 && <span style={{ background: "#3d2e0a", color: "#FCD34D", border: "1px solid #F59E0B", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>● {warnings}<\/span>}
+        <\/div>
+      <\/div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+        {flight.risks.map((r, i) => <RiskPill key={i} risk={r} />)}
+      <\/div>
+    <\/div>
+  );
+}
+
+function BoardView({ onSelect }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
+      {Object.entries(flights).map(([key, list]) => {
+        const s = stageConfig[key];
+        const totalCritical = list.reduce((a, f) => a + f.risks.filter(r => r.type === "critical").length, 0);
+        return (
+          <div key={key} style={{ flex: 1 }}>
+            <div style={{ background: s.bg, border: `1px solid ${s.color}30`, borderRadius: 10, padding: "12px 14px", marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <span>{s.icon}<\/span>
+                  <span style={{ color: s.color, fontWeight: 700, fontSize: 13 }}>{s.label}<\/span>
+                <\/div>
+                <div style={{ display: "flex", gap: 4 }}>
+                  <span style={{ color: "#8892a4", fontSize: 11 }}>{list.length} flights<\/span>
+                  {totalCritical > 0 && <span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 20, padding: "1px 7px", fontSize: 11, fontWeight: 700 }}>⚠ {totalCritical}<\/span>}
+                <\/div>
+              <\/div>
+            <\/div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {list.map(f => <FlightCard key={f.id} flight={{ ...f, stage: key }} onClick={onSelect} />)}
+            <\/div>
+          <\/div>
+        );
+      })}
+    <\/div>
+  );
+}
+
+// ── Gantt view ───────────────────────────────────────────────────
+function GanttView({ onSelect }) {
+  const hours = Array.from({ length: GANTT_HOURS + 1 }, (_, i) => GANTT_START + i);
+  const nowPct = pct(NOW_HOUR);
+
+  return (
+    <div style={{ background: "#0d1117", borderRadius: 12, overflow: "hidden", border: "1px solid #1e2640" }}>
+      {/* Hour headers */}
+      <div style={{ display: "flex", borderBottom: "1px solid #1e2640", background: "#080c14" }}>
+        <div style={{ width: 160, minWidth: 160, padding: "10px 16px", color: "#4a5578", fontSize: 11, borderRight: "1px solid #1e2640" }}>FLIGHT<\/div>
+        <div style={{ flex: 1, position: "relative", display: "flex" }}>
+          {hours.map(h => (
+            <div key={h} style={{ flex: 1, textAlign: "center", padding: "10px 0", color: h === Math.floor(NOW_HOUR) ? "#60A5FA" : "#4a5578", fontSize: 11, fontWeight: h === Math.floor(NOW_HOUR) ? 700 : 400, borderRight: "1px solid #1e264020" }}>
+              {String(h).padStart(2, "0")}:00
+            <\/div>
+          ))}
+        <\/div>
+      <\/div>
+
+      {/* Stage groups */}
+      {Object.entries(flights).map(([stageKey, list]) => {
+        const s = stageConfig[stageKey];
+        return (
+          <div key={stageKey}>
+            {/* Stage label row */}
+            <div style={{ display: "flex", alignItems: "center", background: s.bg, borderBottom: "1px solid #1e2640" }}>
+              <div style={{ width: 160, minWidth: 160, padding: "7px 16px", display: "flex", alignItems: "center", gap: 6, borderRight: "1px solid #1e2640" }}>
+                <span style={{ fontSize: 11 }}>{s.icon}<\/span>
+                <span style={{ color: s.color, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>{s.label}<\/span>
+              <\/div>
+              <div style={{ flex: 1, position: "relative" }}>
+                {/* Now line in header */}
+                <div style={{ position: "absolute", left: `${nowPct}%`, top: 0, bottom: 0, width: 1, background: "#60A5FA30" }} />
+              <\/div>
+            <\/div>
+
+            {/* Flight rows */}
+            {list.map(f => {
+              const criticals = f.risks.filter(r => r.type === "critical").length;
+              const warnings = f.risks.filter(r => r.type === "warning").length;
+              const barColor = criticals > 0 ? "#EF4444" : warnings > 0 ? "#F59E0B" : s.color;
+              const barBg = criticals > 0 ? "#4a1a1a" : warnings > 0 ? "#3d2e0a" : s.bg;
+              const left = pct(f.etaH);
+              const width = pct(f.etdH) - left;
+
+              return (
+                <div key={f.id} style={{ display: "flex", alignItems: "center", borderBottom: "1px solid #1e264040", minHeight: 52 }}
+                  onMouseEnter={e => e.currentTarget.style.background = "#1e264020"}
+                  onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                  {/* Flight label */}
+                  <div style={{ width: 160, minWidth: 160, padding: "0 16px", borderRight: "1px solid #1e2640", cursor: "pointer" }} onClick={() => onSelect({ ...f, stage: stageKey })}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ color: "#fff", fontWeight: 700, fontSize: 13 }}>{f.id}<\/span>
+                      {criticals > 0 && <span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 10, padding: "0px 5px", fontSize: 10, fontWeight: 700 }}>⚠{criticals}<\/span>}
+                      {warnings > 0 && !criticals && <span style={{ background: "#3d2e0a", color: "#FCD34D", border: "1px solid #F59E0B", borderRadius: 10, padding: "0px 5px", fontSize: 10, fontWeight: 700 }}>●{warnings}<\/span>}
+                    <\/div>
+                    <div style={{ color: "#4a5578", fontSize: 10, marginTop: 1 }}>{f.route} · {f.stand}<\/div>
+                  <\/div>
+
+                  {/* Timeline area */}
+                  <div style={{ flex: 1, position: "relative", height: 52 }}>
+                    {/* Grid lines */}
+                    {hours.map(h => (
+                      <div key={h} style={{ position: "absolute", left: `${pct(h)}%`, top: 0, bottom: 0, width: 1, background: "#1e264030" }} />
+                    ))}
+
+                    {/* Now line */}
+                    <div style={{ position: "absolute", left: `${nowPct}%`, top: 0, bottom: 0, width: 2, background: "#3B82F6", zIndex: 3 }} />
+
+                    {/* Turnaround bar */}
+                    <div onClick={() => onSelect({ ...f, stage: stageKey })} style={{
+                      position: "absolute", left: `${left}%`, width: `${width}%`,
+                      top: "50%", transform: "translateY(-50%)", height: 28,
+                      background: barBg, border: `1px solid ${barColor}`,
+                      borderRadius: 6, cursor: "pointer", display: "flex", alignItems: "center",
+                      paddingLeft: 8, gap: 6, overflow: "hidden", zIndex: 2,
+                      boxShadow: criticals > 0 ? `0 0 8px ${barColor}40` : "none"
+                    }}>
+                      <span style={{ color: barColor, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{f.eta} → {f.etd}<\/span>
+                      {f.risks.slice(0, 2).map((r, i) => {
+                        const c = riskColor(r.type);
+                        return <span key={i} style={{ background: c.bg, color: c.text, borderRadius: 10, padding: "1px 6px", fontSize: 10, whiteSpace: "nowrap", fontWeight: 600 }}>{r.label}<\/span>;
+                      })}
+                    <\/div>
+                  <\/div>
+                <\/div>
+              );
+            })}
+          <\/div>
+        );
+      })}
+    <\/div>
+  );
+}
+
+// ── App ──────────────────────────────────────────────────────────
+export default function App() {
+  const [selected, setSelected] = useState(null);
+  const [view, setView] = useState("board");
+
+  const totalCritical = allFlights.reduce((a, f) => a + f.risks.filter(r => r.type === "critical").length, 0);
+  const totalWarning = allFlights.reduce((a, f) => a + f.risks.filter(r => r.type === "warning").length, 0);
+
+  return (
+    <div style={{ background: "#080c14", minHeight: "100vh", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", color: "#e2e8f0" }}>
+      {/* Top bar */}
+      <div style={{ background: "#0d1117", borderBottom: "1px solid #1e2640", padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ fontSize: 18 }}>✈<\/span>
+          <span style={{ fontWeight: 700, fontSize: 16, color: "#fff" }}>HALO OCC<\/span>
+          <span style={{ color: "#4a5578", fontSize: 12 }}>Turnaround Monitor<\/span>
+        <\/div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {/* View toggle */}
+          <div style={{ background: "#161c2a", borderRadius: 8, padding: 3, display: "flex", gap: 2, border: "1px solid #1e2640" }}>
+            {[["board", "⊞ Board"], ["gantt", "≡ Timeline"]].map(([v, label]) => (
+              <button key={v} onClick={() => setView(v)} style={{
+                background: view === v ? "#1e2640" : "none", border: "none",
+                color: view === v ? "#fff" : "#4a5578", borderRadius: 6,
+                padding: "5px 12px", fontSize: 12, fontWeight: view === v ? 600 : 400,
+                cursor: "pointer", transition: "all 0.15s"
+              }}>{label}<\/button>
+            ))}
+          <\/div>
+          <span style={{ color: "#4a5578", fontSize: 12 }}>LHR · {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}<\/span>
+          {totalCritical > 0 && <span style={{ background: "#4a1a1a", color: "#F87171", border: "1px solid #EF4444", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>⚠ {totalCritical} critical<\/span>}
+          {totalWarning > 0 && <span style={{ background: "#3d2e0a", color: "#FCD34D", border: "1px solid #F59E0B", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>● {totalWarning} warnings<\/span>}
+        <\/div>
+      <\/div>
+
+      {/* Main content */}
+      <div style={{ padding: "20px 24px", marginRight: selected ? 380 : 0, transition: "margin-right 0.25s" }}>
+        {view === "board"
+          ? <BoardView onSelect={setSelected} />
+          : <GanttView onSelect={setSelected} />
+        }
+      <\/div>
+
+      {selected && <SidePanel flight={selected} onClose={() => setSelected(null)} />}
+    <\/div>
+  );
+}
+</script></body></html>

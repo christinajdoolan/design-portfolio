@@ -1,0 +1,16 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 502,
+      "y": 106,
+      "w": 1280,
+      "h": 720,
+      "title": "Roster — chevron toggle",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

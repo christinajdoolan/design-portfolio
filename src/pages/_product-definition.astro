@@ -1,0 +1,41 @@
+---
+import Page from "../react/ProductDefinition.jsx";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Christina Doolan — Stakeholder-to-Feature Pipeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Newsreader:opsz,wght@6..72,200..700&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      html, body { background: #F2F2EC; font-family: "Inter Tight", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+      a { color: inherit; text-decoration: none; }
+      ::-webkit-scrollbar { width: 10px; }
+      ::-webkit-scrollbar-track { background: #E1E6E0; }
+      ::-webkit-scrollbar-thumb { background: rgba(27,32,30,0.2); border-radius: 5px; }
+      #root { width: 100%; }
+      :root { --pad-v: 60px; --pad-h: 64px; --pad-v-lg: 120px; }
+      @media (max-width: 680px) {
+        :root { --pad-v: 32px; --pad-h: 18px; --pad-v-lg: 40px; }
+      }
+    </style>
+    <link rel="stylesheet" href="assets/site.css" />
+    <script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script is:inline src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+  </head>
+  <body>
+    <div id="root"><Page client:only="react" /></div>
+    <script is:inline src="assets/site.js"></script>
+    <script is:inline src="assets/cs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><script src="./_runtime/open-from-disk.js" data-key="85f2007c-5602-4485-bfe5-ea91114f97ee" data-libraries="react react-dom babel"></script>
+<meta charset="utf-8" />
+<title>Assignment shuffles — Moonware</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="stylesheet" href="colors_and_type.css" />
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--halo-slate-f);
+    color: var(--content-primary);
+    font-family: var(--font-family-halo);
+    overflow: hidden;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* App shell — three-column ops console with the shuffle panel docked right */
+  .app {
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Backing ops view — dimmed, just enough to feel like context */
+  .ops {
+    background: var(--halo-slate-d);
+    padding: 16px 20px;
+    overflow: hidden;
+    position: relative;
+    border-right: 1px solid var(--halo-slate-f);
+  }
+  .ops::after {
+    /* a soft scrim so the panel reads as the focus */
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(19,22,32,0.0) 60%, rgba(19,22,32,0.55) 100%);
+    pointer-events: none;
+  }
+
+  .ops-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 4px 16px;
+    border-bottom: 1px solid var(--halo-slate-c);
+    margin-bottom: 16px;
+  }
+  .ops-title {
+    font: 600 18px/22px var(--font-family-halo);
+    color: var(--content-primary);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .ops-title .muted {
+    font: 500 12px/16px var(--font-family-halo);
+    color: var(--content-muted);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .ops-chips {
+    display: flex; gap: 6px;
+  }
+  .ops-chip {
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--halo-slate-b);
+    border: 1px solid var(--halo-grey-900);
+    color: var(--content-secondary);
+    font: 500 11px/14px var(--font-family-halo);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .ops-chip.active {
+    background: var(--halo-grey-100); color: var(--halo-slate-e);
+    border-color: var(--halo-grey-100);
+  }
+
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .turn-card {
+    background: var(--halo-slate-b);
+    border: 1px solid var(--halo-grey-900);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .turn-card .row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .turn-card .flight {
+    font: 700 16px/22px var(--font-family-halo);
+    color: var(--content-primary);
+  }
+  .turn-card .stand {
+    font: 500 11px/14px var(--font-family-halo);
+    color: var(--content-tertiary);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .turn-card .meta {
+    margin-top: 10px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+  }
+  .turn-card .meta .lbl {
+    font: 600 10px/12px var(--font-family-halo);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--content-tertiary);
+  }
+  .turn-card .meta .val {
+    font: 500 14px/18px var(--font-family-halo);
+    color: var(--content-secondary);
+    margin-top: 2px;
+  }
+  .turn-card .bar {
+    height: 5px; border-radius: 999px; background: var(--halo-grey-900);
+    margin-top: 12px; overflow: hidden;
+  }
+  .turn-card .bar > div {
+    height: 100%; border-radius: 999px;
+    background: var(--content-primary);
+  }
+  .turn-card.warn .bar > div { background: var(--yellow-500); }
+  .turn-card.crit .bar > div { background: var(--red-400); }
+  .turn-card.ok   .bar > div { background: var(--green-500); }
+
+  .pill-mini {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 4px;
+    font: 600 10px/14px var(--font-family-halo);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .pill-mini.warn { background: var(--yellow-800); color: var(--yellow-400); }
+  .pill-mini.crit { background: var(--red-800); color: var(--red-400); }
+  .pill-mini.ok   { background: var(--green-800); color: var(--green-500); }
+
+  /* Right panel — the shuffle history */
+  .panel {
+    background: var(--halo-slate-e);
+    border-left: 1px solid var(--halo-slate-f);
+    display: flex; flex-direction: column;
+    height: 100%; min-height: 0;
+    box-shadow: -16px 0 32px rgba(0,0,0,0.35);
+    position: relative; z-index: 1;
+  }
+
+  .panel-header {
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid var(--halo-slate-c);
+    background: var(--halo-slate-f);
+  }
+  .panel-header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-title h2 {
+    margin: 0;
+    font: 600 16px/22px var(--font-family-halo);
+    color: var(--content-primary);
+  }
+  .panel-title .count {
+    padding: 1px 8px; border-radius: 999px;
+    background: var(--halo-slate-c);
+    font: 600 11px/16px var(--font-family-halo);
+    color: var(--content-secondary);
+  }
+  .panel-actions {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: transparent; border: 0; color: var(--content-muted);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--halo-slate-c); color: var(--content-primary); }
+
+  /* Status bar — overall summary at the top of the panel */
+  .panel-status {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px;
+    background: var(--halo-grey-900);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--halo-grey-900);
+  }
+  .panel-status > div {
+    padding: 8px 12px;
+    background: var(--halo-slate-e);
+  }
+  .panel-status .lbl {
+    font: 600 9px/12px var(--font-family-halo);
+    color: var(--content-muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .panel-status .val {
+    font: 700 18px/22px var(--font-family-halo);
+    color: var(--content-primary);
+    margin-top: 2px;
+  }
+  .panel-status .val.warn { color: var(--yellow-400); }
+  .panel-status .val.crit { color: var(--red-400); }
+
+  /* Filter row */
+  .filter-row {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--halo-slate-c);
+    background: var(--halo-slate-e);
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--halo-grey-900);
+    color: var(--content-secondary);
+    font: 500 11px/14px var(--font-family-halo);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    cursor: pointer; white-space: nowrap;
+    transition: border-color .12s, background .12s, color .12s;
+  }
+  .filter:hover { border-color: var(--halo-grey-800); color: var(--content-primary); }
+  .filter.active {
+    background: var(--halo-grey-100); border-color: var(--halo-grey-100);
+    color: var(--halo-slate-e);
+  }
+  .filter .dot {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: var(--content-muted);
+  }
+  .filter.active .dot { background: var(--halo-slate-e); }
+
+  /* Scroll list */
+  .panel-list {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    padding: 14px 14px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--halo-grey-900) transparent;
+  }
+  .panel-list::-webkit-scrollbar { width: 8px; }
+  .panel-list::-webkit-scrollbar-thumb { background: var(--halo-grey-900); border-radius: 999px; }
+
+  .day-divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px 2px 10px;
+    font: 600 10px/14px var(--font-family-halo);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--content-muted);
+  }
+  .day-divider::before, .day-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--halo-slate-c);
+  }
+  .day-divider:first-child { margin-top: 2px; }
+
+  /* Tweaks panel positioning override — bottom-left so it doesn't cover content */
+  .tweaks-fab {
+    position: fixed; bottom: 16px; left: 16px;
+  }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="Components.jsx"></script>
+  <script type="text/babel" src="ShuffleComponents.jsx"></script>
+  <script type="text/babel" src="shuffleData.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "showHiddenEfficiencySwaps": false,
+      "filter": "all",
+      "showOpsBg": true,
+      "density": "comfortable"
+    }/*EDITMODE-END*/;
+
+    function App() {
+      const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+      const [expandedId, setExpandedId] = useState(window.SHUFFLES[0].id);
+
+      const filtered = useMemo(() => {
+        if (tweaks.filter === "gaps") {
+          return window.SHUFFLES.filter(s => s.counters.unfilled > 0);
+        }
+        if (tweaks.filter === "agent") {
+          return window.SHUFFLES.filter(s => /agent|crew|break/i.test(s.trigger.kind));
+        }
+        if (tweaks.filter === "flight") {
+          return window.SHUFFLES.filter(s => /flight|stand/i.test(s.trigger.kind));
+        }
+        return window.SHUFFLES;
+      }, [tweaks.filter]);
+
+      // Aggregate counters
+      const totalUnassigned = window.SHUFFLES[0].counters.totalUnassignedAfter;
+      const todayShuffles = window.SHUFFLES.length;
+      const todayUnfilled = window.SHUFFLES.reduce((s, x) => s + x.counters.unfilled, 0);
+
+      return (
+        <div className="app">
+          {/* Backing ops view — context, not focus */}
+          {tweaks.showOpsBg && <OpsBg />}
+          {!tweaks.showOpsBg && <div style={{ background: 'var(--halo-slate-f)' }} />}
+
+          {/* Shuffle history panel */}
+          <aside className="panel" data-screen-label="Shuffle history">
+            <header className="panel-header">
+              <div className="panel-header-top">
+                <div className="panel-title">
+                  <Icon name="turnaround" size={20} style={{ color: 'var(--blue-400)' }} />
+                  <h2>Assignment shuffles</h2>
+                  <span className="count">{todayShuffles}</span>
+                </div>
+                <div className="panel-actions">
+                  <button className="icon-btn" title="Search"><Icon name="search" size={18} /></button>
+                  <button className="icon-btn" title="Filter"><Icon name="filter" size={18} /></button>
+                  <button className="icon-btn" title="Close"><Icon name="close" size={18} /></button>
+                </div>
+              </div>
+
+              <div className="panel-status">
+                <div>
+                  <div className="lbl">Live now · unassigned</div>
+                  <div className={"val " + (totalUnassigned > 0 ? 'warn' : '')}>
+                    {totalUnassigned}
+                  </div>
+                </div>
+                <div>
+                  <div className="lbl">Today · shuffles</div>
+                  <div className="val">{todayShuffles}</div>
+                </div>
+                <div>
+                  <div className="lbl">Today · unfilled</div>
+                  <div className={"val " + (todayUnfilled > 0 ? 'crit' : '')}>
+                    {todayUnfilled}
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <div className="filter-row">
+              {[
+                { k: 'all',    l: 'All'},
+                { k: 'gaps',   l: 'With gaps',   showDot: true},
+                { k: 'agent',  l: 'Agent / crew'},
+                { k: 'flight', l: 'Flight / stand'},
+              ].map(f => (
+                <button key={f.k}
+                  className={"filter " + (tweaks.filter === f.k ? 'active' : '')}
+                  onClick={() => setTweak('filter', f.k)}>
+                  {f.showDot && <span className="dot" style={{ background: tweaks.filter === f.k ? 'var(--red-500)' : 'var(--red-400)' }} />}
+                  {f.l}
+                </button>
+              ))}
+            </div>
+
+            <div className="panel-list">
+              <div className="day-divider">Today · Mon May 25</div>
+              {filtered.map(sh => (
+                sh.id === expandedId
+                  ? <ExpandedShuffle key={sh.id} shuffle={sh}
+                      showHidden={tweaks.showHiddenEfficiencySwaps}
+                      onCollapse={() => setExpandedId(null)} />
+                  : <CollapsedShuffle key={sh.id} shuffle={sh}
+                      onExpand={() => setExpandedId(sh.id)} />
+              ))}
+              <div className="day-divider">Earlier · view all →</div>
+            </div>
+          </aside>
+
+          <div className="tweaks-fab">
+            <TweaksPanel title="Tweaks">
+              <TweakSection title="Display">
+                <TweakRadio label="Density"
+                  value={tweaks.density}
+                  options={[
+                    { value: 'comfortable', label: 'Comfy' },
+                    { value: 'compact',     label: 'Compact' },
+                  ]}
+                  onChange={v => setTweak('density', v)} />
+                <TweakToggle label="Show ops dashboard behind panel"
+                  value={tweaks.showOpsBg}
+                  onChange={v => setTweak('showOpsBg', v)} />
+                <TweakToggle label="Reveal hidden efficiency swaps"
+                  value={tweaks.showHiddenEfficiencySwaps}
+                  onChange={v => setTweak('showHiddenEfficiencySwaps', v)} />
+              </TweakSection>
+              <TweakSection title="Filter">
+                <TweakSelect label="Show"
+                  value={tweaks.filter}
+                  options={[
+                    { value: 'all',    label: 'All shuffles' },
+                    { value: 'gaps',   label: 'Only with unfilled gaps' },
+                    { value: 'agent',  label: 'Agent / crew triggers' },
+                    { value: 'flight', label: 'Flight / stand triggers' },
+                  ]}
+                  onChange={v => setTweak('filter', v)} />
+              </TweakSection>
+            </TweaksPanel>
+          </div>
+        </div>
+      );
+    }
+
+    /* Backing ops dashboard — purely decorative context. */
+    function OpsBg() {
+      const turns = [
+        { f: 'MW2241', stand: 'A12', prog: 4, of: 9, eta: '14:55', orig: 'BOS', tone: 'crit',  pill: 'P1 · CABIN GAP', pillTone: 'crit' },
+        { f: 'MW1820', stand: 'C04', prog: 5, of: 7, eta: '14:50', orig: 'DEN', tone: 'warn',  pill: 'DEICE GAP',      pillTone: 'warn' },
+        { f: 'MW1305', stand: 'D08', prog: 2, of: 8, eta: '15:12', orig: 'ORD', tone: 'warn',  pill: 'DELAYED +25',    pillTone: 'warn' },
+        { f: 'MW3104', stand: 'B07', prog: 6, of: 7, eta: '15:00', orig: 'ATL', tone: 'warn',  pill: 'LAV GAP',        pillTone: 'warn' },
+        { f: 'MW0944', stand: 'B11', prog: 7, of: 7, eta: '14:35', orig: 'PHX', tone: 'ok',    pill: 'READY',          pillTone: 'ok' },
+        { f: 'MW4421', stand: 'D02', prog: 0, of: 8, eta: '15:25', orig: 'SJC', tone: '',      pill: 'NEW',            pillTone: 'ok' },
+      ];
+      return (
+        <div className="ops">
+          <div className="ops-topbar">
+            <div className="ops-title">
+              <MoonwareLogo height={20} />
+              <span className="muted">Ramp ops · SFO · Apr Wed 14:34</span>
+            </div>
+            <div className="ops-chips">
+              <span className="ops-chip active">Turnarounds</span>
+              <span className="ops-chip">Roster</span>
+              <span className="ops-chip">Map</span>
+            </div>
+          </div>
+          <div className="ops-grid">
+            {turns.map(t => (
+              <div key={t.f} className={"turn-card " + t.tone}>
+                <div className="row">
+                  <div>
+                    <div className="flight">{t.f}</div>
+                    <div className="stand">STAND {t.stand} · ORIG {t.orig}</div>
+                  </div>
+                  <span className={"pill-mini " + t.pillTone}>{t.pill}</span>
+                </div>
+                <div className="meta">
+                  <div>
+                    <div className="lbl">ETA</div>
+                    <div className="val">{t.eta}</div>
+                  </div>
+                  <div>
+                    <div className="lbl">Progress</div>
+                    <div className="val">{t.prog}/{t.of}</div>
+                  </div>
+                  <div>
+                    <div className="lbl">Crew</div>
+                    <div className="val" style={{ display: 'flex', gap: -4 }}>
+                      <span style={{ display: 'inline-flex' }}>
+                        {Array.from({ length: Math.min(3, t.of - t.prog + 2) }).map((_, i) => (
+                          <span key={i} style={{
+                            width: 18, height: 18, borderRadius: '50%',
+                            background: ['var(--blue-500)','var(--halo-grey-700)','var(--green-600)'][i % 3],
+                            marginLeft: i ? -6 : 0,
+                            border: '2px solid var(--halo-slate-b)',
+                            display: 'inline-block',
+                          }} />
+                        ))}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bar">
+                  <div style={{ width: `${(t.prog / t.of) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

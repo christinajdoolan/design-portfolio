@@ -1,0 +1,39 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html><head><style>
+html, body { margin: 0; height: 100%; background: var(--Surface-primary); }
+.cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+.cover svg { position: absolute; inset: 0; }
+.slab { fill: var(--Surface-tertiary); }
+.brand { fill: var(--Content-brand); }
+.panel { fill: var(--Surface-secondary); }
+.signal { fill: var(--Content-positive); }
+.cut { fill: var(--Surface-primary); }
+.tile { rx: 8px; }
+.name { position: absolute; left: 40px; bottom: 40px; max-width: 440px; }
+.name h1 { margin: 0; font: 600 72px / 0.95 var(--font-sans, "Inter", sans-serif); color: var(--Content-primary); letter-spacing: -0.01em; }
+.name p { margin: 12px 0 0; font: 500 14px / 18px var(--font-sans, "Inter", sans-serif); color: var(--Content-muted); }
+</style></head><body>
+<div class="cover">
+<svg width="960" height="288" viewBox="0 0 960 288">
+<!--
+blocks: Surface-tertiary slab 200x184, Content-brand 224x136, Surface-secondary band 440x88, Content-positive 56x56 (radius 8px, the card radius)
+arrangement: staggered blocks right of x=480, brand and slab bleeding off the top, the panel band off the bottom edge
+pattern: seven bars cut out of the slab, one per base font size (10, 12, 14, 16, 18, 24, 32) and widths stepping down; a type scale is this system, so the scale itself is the pattern
+steps: Font-size-300..900 for bar thickness, 4px gaps, 16px block gaps, 8px radius
+-->
+<rect class="slab tile" x="520" y="-8" width="200" height="192"/>
+<rect class="brand tile" x="736" y="-8" width="232" height="144"/>
+<rect class="signal tile" x="736" y="152" width="56" height="56"/>
+<rect class="panel tile" x="520" y="200" width="448" height="96"/>
+<rect class="cut" x="536" y="12" width="168" height="10"/>
+<rect class="cut" x="536" y="26" width="152" height="12"/>
+<rect class="cut" x="536" y="42" width="136" height="14"/>
+<rect class="cut" x="536" y="60" width="120" height="16"/>
+<rect class="cut" x="536" y="80" width="104" height="18"/>
+<rect class="cut" x="536" y="102" width="88" height="24"/>
+<rect class="cut" x="536" y="130" width="72" height="32"/>
+</svg>
+<div class="name"><h1>HALO Web<br>Typography</h1><p>One text style for every piece of text. Never a raw size.</p></div>
+</div>
+</body></html>

@@ -1,0 +1,165 @@
+/* A sideways trackpad swipe shouldn't send people back a page */
+html, body { overscroll-behavior-x: none; }
+
+/* ─────────────────────────────────────────────────────────────
+   Shared F styling for the case studies and the resume:
+   palette, background lines, pill nav, three-dot cursor and the
+   "Say hello." footer. The pages' own layouts stay as they are.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --f-cream: #F2F2EC;
+  --f-paper: #FAFAF6;
+  --f-sage: #D3DAD3;
+  --f-moss: #43604F;
+  --f-spruce: #1D2B28;
+  --f-ink: #1B201E;
+  --f-muted: #66706B;
+  --f-rule: rgba(27, 32, 30, 0.055);
+  --f-serif: "Newsreader", Georgia, serif;
+  --f-sans: "Inter Tight", system-ui, sans-serif;
+  --f-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html, body { background: var(--f-cream); }
+em, i, cite, address, dfn { font-style: normal; }
+
+/* The thin vertical lines from the home page */
+.f-page {
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 1px), var(--f-rule) calc(100% / 12 - 1px) calc(100% / 12)) !important;
+}
+
+/* ─── Pills (nav, links) ──────────────── */
+.f-pill {
+  appearance: none; display: inline-flex; align-items: center; gap: 10px;
+  height: 42px; padding: 0 18px; margin: 0; border-radius: 999px;
+  background: rgba(250, 250, 246, 0.84);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(27, 32, 30, 0.08);
+  font-family: var(--f-sans); font-size: 14px; font-weight: 500; color: var(--f-ink);
+  white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.f-pill:hover, .f-pill.is-active { background: var(--f-sage); }
+.f-pill--solid, .f-pill--solid.is-active { background: var(--f-moss); color: var(--f-paper); border-color: var(--f-moss); }
+.f-pill--solid:hover { background: var(--f-spruce); }
+.f-pill--brand { padding-left: 6px; }
+.f-pill--brand:has(> .f-mono:only-child) { padding-right: 6px; } /* just the mark: even on both sides */
+.f-pill--lg { height: 56px; padding: 0 26px; font-size: 16px; }
+.f-mono { overflow: hidden; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--f-ink); color: var(--f-paper); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+
+/* ─── Nav ─────────────────────────────── */
+.f-nav {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 16px clamp(20px, 4vw, 56px);
+  pointer-events: none;
+}
+.f-nav > * { pointer-events: auto; }
+.f-nav-links { display: flex; gap: 6px; }
+
+/* ─── Footer: "Say hello." ────────────── */
+.f-contact { padding: clamp(120px, 16vw, 220px) clamp(20px, 4vw, 56px) 40px; text-align: center; color: var(--f-ink); }
+.f-eyebrow { margin: 0; font-family: var(--f-sans); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--f-muted); }
+.f-contact-title {
+  margin: 16px 0 0; font-family: var(--f-serif); font-weight: 330;
+  font-variation-settings: "SOFT" 80, "opsz" 144;
+  font-size: clamp(72px, 14vw, 230px); line-height: 0.95; letter-spacing: -0.035em;
+}
+.f-contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 48px; }
+.f-fine { margin: 120px 0 0; font-family: var(--f-sans); font-size: 13px; color: var(--f-muted); }
+
+/* ─── Cursor: three solid dots ─────────── */
+.f-cursor { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
+.f-cursor i { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--f-moss); will-change: transform; transition: width .35s var(--f-ease), height .35s var(--f-ease), margin .35s var(--f-ease), opacity .3s; }
+.f-cursor i:nth-child(1) { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+.f-cursor i:nth-child(2) { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.f-cursor i:nth-child(3) { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+.f-cursor.is-link i:nth-child(3) { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+.f-cursor.is-hidden i { opacity: 0; }
+html.f-has-cursor, html.f-has-cursor * { cursor: none !important; }
+
+@media (max-width: 680px) {
+  .f-nav { padding: 12px 16px; }
+  .f-nav-links .f-pill:not(.f-pill--solid) { display: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Case-study layout and motion pieces (F's hero, statement,
+   reveals). The motion itself lives in assets/cs.js.
+   ───────────────────────────────────────────────────────────── */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+:root { --f-line-ink: #93A497; }
+
+/* Nav tucks away on the way down, returns on the way up */
+.f-nav { transition: transform 0.6s var(--f-ease); }
+.f-nav.is-hidden { transform: translateY(-130%); }
+
+/* Words rise out of a mask */
+[data-reveal] .w, [data-hero-title] .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.1em 0.08em 0.34em 0; margin: -0.1em -0.08em -0.34em 0; }
+/* the right padding stops tight letter-spacing from clipping the last letter of a word */
+[data-reveal] .w > span, [data-hero-title] .w > span { display: inline-block; }
+
+/* Hero */
+.cs-hero { position: relative; padding: clamp(56px, 9vw, 120px) clamp(20px, 4.4vw, 64px) clamp(60px, 8vw, 120px); }
+.cs-hero-inner { max-width: 1280px; margin: 0 auto; }
+.cs-eyebrow { display: inline-block; padding: 8px 18px; border: 1px solid rgba(27, 32, 30, 0.22); border-radius: 999px; font-family: var(--f-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--f-ink); }
+.cs-hero-title {
+  margin: clamp(24px, 3vw, 40px) 0 0; max-width: 17ch; text-wrap: balance;
+  font-family: var(--f-serif); font-weight: 330; font-variation-settings: "SOFT" 70, "opsz" 144;
+  font-size: clamp(46px, 8vw, 128px); line-height: 0.98; letter-spacing: -0.035em; color: var(--f-ink);
+}
+.cs-hero-foot { position: relative; margin-top: clamp(32px, 5vw, 64px); padding-top: 22px; padding-right: clamp(44px, 5vw, 80px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font-family: var(--f-sans); }
+.cs-hero-foot p { margin: 0; font-size: 17px; color: var(--f-muted); }
+.cs-hero-rule { position: absolute; left: 0; right: clamp(44px, 5vw, 80px); top: 0; height: 1.5px; background: var(--f-line-ink); transform-origin: left center; }
+.cs-scroll { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--f-muted); }
+.cs-cards { position: relative; margin-top: clamp(56px, 8vw, 110px); }
+.cs-cards > div { transition: box-shadow 0.4s var(--f-ease); }
+.cs-cards > div:hover { box-shadow: 0 18px 40px rgba(27, 32, 30, 0.14) !important; }
+.cs-cards > div[data-mode-swap]:hover { box-shadow: none !important; }
+
+/* Statement: a sage arch, like the home page */
+/* Statement: a dot travels here and grows into its sage background */
+.cs-statement { position: relative; margin-top: clamp(40px, 6vw, 80px); padding: clamp(110px, 16vh, 180px) clamp(20px, 4.4vw, 64px) clamp(80px, 10vw, 130px); }
+.cs-fill { position: absolute; inset: 0; z-index: 0; background: var(--f-sage); }
+.cs-statement-inner { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; }
+.cs-dot { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--f-moss); box-shadow: 0 0 0 6px rgba(67, 96, 79, 0.14); z-index: 40; pointer-events: none; visibility: hidden; will-change: transform; }
+.cs-statement-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); margin-top: clamp(32px, 4vw, 56px); }
+.cs-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: clamp(48px, 6vw, 88px); padding-top: 32px; border-top: 1.5px solid var(--f-line-ink); }
+.cs-stat { font-family: var(--f-serif); font-weight: 340; font-variation-settings: "SOFT" 70, "opsz" 144; font-size: clamp(36px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.03em; color: var(--f-ink); font-variant-numeric: tabular-nums; }
+
+/* Dividers draw in */
+.cs-rule { height: 1.5px; background: var(--f-line-ink); transform-origin: left center; }
+
+/* Cursor "Open" state over linked screens */
+.f-cursor b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px/1 var(--f-sans); letter-spacing: 0.04em; color: var(--f-paper); opacity: 0; transition: opacity 0.25s; }
+.f-cursor.is-view i:nth-child(3) { width: 88px; height: 88px; margin: -44px 0 0 -44px; background: var(--f-spruce); }
+.f-cursor.is-view i:nth-child(3) b { opacity: 1; }
+.f-cursor.is-view i:nth-child(1), .f-cursor.is-view i:nth-child(2) { opacity: 0; }
+
+@media (max-width: 680px) {
+  .cs-hero-title { max-width: none; }
+  .cs-hero-foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .cs-statement-cols { grid-template-columns: 1fr; gap: 0; }
+  .cs-stats { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px) {
+  .cs-cards { flex-wrap: nowrap !important; }
+  .cs-cards > div { flex-shrink: 0; }
+  .cs-cards > div + div { margin-left: -46px; }
+}
+
+/* The line the dot draws on its way down: behind the content, like the home page */
+.cs-trail { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.cs-trail path { fill: none; stroke: var(--f-line-ink); stroke-width: 1.5; stroke-linecap: butt; }
+.f-page > section, .f-page > footer, .f-page > main > section { position: relative; z-index: 1; }
+/* Product Definition's three hero cards sit in a grid with arrows between them */
+@media (min-width: 900px) { .cs-cards--grid > div + div { margin-left: 0; } }
+
+/* Nav links are plain links now: keep them looking like the pills */
+a.f-pill { text-decoration: none; }
+
+/* Site mark: the line ending in a dot */
+.f-mono img { display: block; width: 100%; height: 100%; }
